@@ -10,23 +10,30 @@ export default function Account() {
     const { user } = useAuth();
     const [revelations, setRevelations] = useState([]);
     const [purchases, setPurchases] = useState([]);
+    const [recommendations, setRecommendations] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [openingId, setOpeningId] = useState("");
 
     const loadAccount = async () => {
-        const [myRevelations, myPurchases] = await Promise.all([api("/my/revelations"), api("/my/purchases")]);
+        const [myRevelations, myPurchases, myRecommendations] = await Promise.all([
+            api("/my/revelations"),
+            api("/my/purchases"),
+            api("/my/recommendations"),
+        ]);
         setRevelations(myRevelations);
         setPurchases(myPurchases);
+        setRecommendations(myRecommendations);
     };
 
     useEffect(() => {
         let active = true;
-        Promise.all([api("/my/revelations"), api("/my/purchases")])
-            .then(([myRevelations, myPurchases]) => {
+        Promise.all([api("/my/revelations"), api("/my/purchases"), api("/my/recommendations")])
+            .then(([myRevelations, myPurchases, myRecommendations]) => {
                 if (!active) return;
                 setRevelations(myRevelations);
                 setPurchases(myPurchases);
+                setRecommendations(myRecommendations);
             })
             .catch((requestError) => { if (active) setError(requestError.message); })
             .finally(() => { if (active) setLoading(false); });
@@ -55,7 +62,26 @@ export default function Account() {
                 title={`Welcome, ${user?.name || "collector"}.`}
                 description="A private record of the pieces and stories that have found their way to you."
             />
+            {user?.is_demo && (
+                <section className="demo-wallet" aria-label="Sandbox credits">
+                    <div><p className="eyebrow">Demo wallet · no cash value</p><strong>{Number(user.demo_credits || 0).toLocaleString()} sandbox credits</strong></div>
+                    <p>These credits are for trying the demo checkout only; they are not money and cannot be withdrawn.</p>
+                </section>
+            )}
             {error && <div className="notice notice-error" role="alert" data-testid="account-error">{error}</div>}
+            {recommendations.length > 0 && (
+                <section className="content-section content-section-flush recommendation-section">
+                    <div className="split-heading"><div><p className="eyebrow">Because you collected from a previous exhibition</p><h2 className="display-title">You may also be interested in</h2></div></div>
+                    <div className="recommendation-grid">
+                        {recommendations.map((season) => (
+                            <Link className="recommendation-card" key={season.slug} to={`/exhibition/${season.slug}`}>
+                                {season.hero_image && <img src={season.hero_image} alt="" />}
+                                <span><small>{season.region} · {season.status}</small><strong>{season.title}</strong><span>{season.description}</span><em>{season.reason}</em></span>
+                            </Link>
+                        ))}
+                    </div>
+                </section>
+            )}
             <section className="content-section content-section-flush">
                 <div className="split-heading">
                     <div><p className="eyebrow">Unseal a story</p><h2 className="display-title">Your discoveries</h2></div>
@@ -82,7 +108,7 @@ export default function Account() {
                     </div>
                 ) : (
                     <div className="empty-panel" data-testid="discoveries-empty">
-                        <p>Your first discovery is waiting in the <Link to="/exhibition/kutch-resonance">exhibition</Link>.</p>
+                        <p>Your first discovery is waiting in the <Link to="/exhibition/current">exhibition</Link>.</p>
                     </div>
                 )}
             </section>

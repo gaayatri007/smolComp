@@ -8,8 +8,8 @@ export default function Footer() {
                     <span className="brand-mark">s</span>
                     <span>smolComp</span>
                 </Link>
-                <p>Seasonal letters from the makers of Kutch.</p>
-                <span className="font-mono text-xs text-ink3">MADE WITH CARE · INDIA</span>
+                <p>Seasonal stories from makers, one collection at a time.</p>
+                <span className="font-mono text-xs text-ink3">MADE WITH CARE</span>
             </div>
         </footer>
     );

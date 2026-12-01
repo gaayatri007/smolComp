@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import PageLoader from "@/components/PageLoader";
 import SectionHeading from "@/components/SectionHeading";
 import { api, mediaUrl } from "@/lib/api";
@@ -46,8 +47,9 @@ export default function Artists() {
                             </div>
                             <div className="artist-card-copy">
                                 <p className="eyebrow">{artist.region || "India"} · {artist.craft || "Independent practice"}</p>
-                                <h2>{artist.name}</h2>
+                                <h2><Link to={`/artists/${encodeURIComponent(artist.slug || artist.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}`}>{artist.name}</Link> <span className="artist-approved" aria-label="Approved artisan" title="Approved artisan">✓</span></h2>
                                 <p>{artist.bio || "A maker sharing the practice and stories behind their work."}</p>
+                                <Link className="quiet-link" to={`/artists/${encodeURIComponent(artist.slug || artist.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}`}>Artist about page ↗</Link>
                             </div>
                         </article>
                     ))}

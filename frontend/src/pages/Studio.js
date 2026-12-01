@@ -87,7 +87,7 @@ export default function Studio() {
                         </label>
                         <label className="field"><span>Craft or form</span><input value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })} required data-testid="submission-kind" /></label>
                         <label className="field"><span>Story behind the work</span><textarea rows="4" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} data-testid="submission-description" /></label>
-                        <label className="field"><span>Price (USD)</span><input type="number" min="0" step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required data-testid="submission-price" /></label>
+                        <label className="field"><span>Price (INR)</span><input type="number" min="1" step="1" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required data-testid="submission-price" /></label>
                         <label className="field"><span>Rarity</span>
                             <select value={form.rarity} onChange={(e) => setForm({ ...form, rarity: e.target.value })} data-testid="submission-rarity">
                                 <option value="common">Common</option><option value="rare">Rare</option><option value="secret">Secret</option>

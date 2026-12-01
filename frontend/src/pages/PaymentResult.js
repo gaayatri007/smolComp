@@ -75,7 +75,7 @@ export default function PaymentResult({ success = false }) {
             )}
             <div className="result-actions">
                 <Link className="button" to="/account" data-testid="payment-account-link">Go to your collector's room</Link>
-                <Link className="quiet-link" to="/exhibition/kutch-resonance">Return to the exhibition</Link>
+                <Link className="quiet-link" to="/exhibition/current">Return to the exhibition</Link>
             </div>
         </main>
     );

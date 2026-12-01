@@ -5,7 +5,7 @@ import { useCart } from "@/context/CartContext";
 import { ShoppingBag } from "lucide-react";
 
 const portalPath = (role) => {
-    if (role === "admin") return "/admin";
+    if (role === "admin" || role === "curator") return "/admin";
     if (role === "artist") return "/studio";
     return "/account";
 };
@@ -30,11 +30,12 @@ export default function Nav() {
     };
 
     const links = [
-        { to: "/exhibition/kutch-resonance", label: "Exhibition" },
+        { to: "/exhibition/current", label: "Exhibition" },
         { to: "/vault", label: "Secret vault" },
         { to: "/timeless", label: "Timeless" },
         { to: "/polls", label: "Region poll" },
         { to: "/artists", label: "Artists" },
+        { to: "/newsletters", label: "Gallery letter" },
     ];
 
     return (
@@ -90,7 +91,7 @@ export default function Nav() {
                             {cartCount}
                         </span>
                     </NavLink>
-                    <span className="season-chip">SEASON I · KUTCH</span>
+                    <span className="season-chip">CURRENT EXHIBITION</span>
                     {user && user !== false ? (
                         <div className="nav-account">
                             <Link to={portalPath(user.role)} className="nav-link" onClick={() => setMenuOpen(false)}>

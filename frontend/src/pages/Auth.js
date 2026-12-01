@@ -1,15 +1,16 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 
 const portalNames = {
     customer: "Collector",
     artist: "Maker",
+    curator: "Demo curator",
     admin: "Curator",
 };
 
 const homeForRole = (role) => {
-    if (role === "admin") return "/admin";
+    if (role === "admin" || role === "curator") return "/admin";
     if (role === "artist") return "/studio";
     return "/account";
 };
@@ -17,11 +18,14 @@ const homeForRole = (role) => {
 export default function AuthPage({ mode = "login" }) {
     const { role = "customer" } = useParams();
     const isRegister = mode === "register";
+    const isCuratorPortal = role === "admin" || role === "curator";
     const { login, register } = useAuth();
     const navigate = useNavigate();
     const [form, setForm] = useState({ name: "", email: "", password: "", craft: "", region: "" });
     const [error, setError] = useState("");
     const [busy, setBusy] = useState(false);
+
+    if (isRegister && isCuratorPortal) return <Navigate to={`/login/${role}`} replace />;
 
     const update = (event) => {
         setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
@@ -48,8 +52,8 @@ export default function AuthPage({ mode = "login" }) {
 
     const title = role === "artist"
         ? (isRegister ? "Begin your studio application." : "Welcome back to your studio.")
-        : role === "admin"
-            ? "Curator access."
+        : isCuratorPortal
+            ? role === "admin" ? "Private curator access." : "Demo curator access."
             : (isRegister ? "Collect stories, not things." : "The gallery remembers you.");
 
     return (
@@ -60,8 +64,10 @@ export default function AuthPage({ mode = "login" }) {
                 <p>
                     {role === "artist"
                         ? "Share the practice behind your work. New studio applications are reviewed by our curators."
-                        : role === "admin"
-                            ? "A quiet entrance for the people who care for the collection."
+                        : isCuratorPortal
+                            ? role === "admin"
+                                ? "The private administrator account can manage the full gallery."
+                                : "A shared demo account for exhibitions and gallery letters. It cannot manage user accounts."
                             : "Keep the pieces you find, the makers you meet, and the seasons you carry with you."}
                 </p>
                 <Link to="/" className="quiet-link">← Back to the gallery</Link>
@@ -99,7 +105,7 @@ export default function AuthPage({ mode = "login" }) {
                 <button className="button auth-submit" type="submit" disabled={busy} data-testid="auth-submit">
                     {busy ? "One moment..." : isRegister ? "Create account" : "Enter"}
                 </button>
-                {role !== "admin" && (
+                {!isCuratorPortal && (
                     <p className="auth-switch">
                         {isRegister ? "Already have a place here?" : "New to smolComp?"}{" "}
                         <Link to={`/${isRegister ? "login" : "register"}/${role}`}>
@@ -112,9 +118,19 @@ export default function AuthPage({ mode = "login" }) {
                         Making work? <Link to={`/${isRegister ? "register" : "login"}/artist`}>Artist portal</Link>
                     </p>
                 )}
+                {!isRegister && role !== "admin" && (
+                    <p className="portal-switch">
+                        Trying the demo? <a href="/demo-accounts.html">Sample IDs, password, and credits</a>
+                    </p>
+                )}
+                {role !== "curator" && (
+                    <p className="portal-switch">
+                        Using the shared demo editor? <Link to="/login/curator">Demo curator sign-in</Link>
+                    </p>
+                )}
                 {role !== "admin" && (
                     <p className="portal-switch">
-                        Curating the collection? <Link to="/login/admin">Curator sign-in</Link>
+                        Need full admin access? <Link to="/login/admin">Private admin sign-in</Link>
                     </p>
                 )}
             </form>

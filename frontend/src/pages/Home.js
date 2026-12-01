@@ -13,20 +13,35 @@ export default function Home() {
 
     useEffect(() => {
         let active = true;
-        Promise.all([api("/seasons"), api("/series"), api("/boxes"), api("/artworks?season=kutch-resonance")])
-            .then(([seasons, series, boxes, artworks]) => {
-                if (active) setContent({ seasons, series, boxes, artworks });
-            })
-            .catch((requestError) => {
+        const loadGallery = async () => {
+            try {
+                const [seasons, series, boxes] = await Promise.all([
+                    api("/seasons"),
+                    api("/series"),
+                    api("/boxes"),
+                ]);
+                const featured = seasons.find((season) => season.status === "live") || seasons[0];
+                const artworks = featured ? await api(`/artworks?season=${encodeURIComponent(featured.slug)}`) : [];
+                if (active) {
+                    setContent({ seasons, series, boxes, artworks });
+                    setError("");
+                }
+            } catch (requestError) {
                 if (active) setError(requestError.message);
-            })
-            .finally(() => {
+            } finally {
                 if (active) setLoading(false);
-            });
-        return () => { active = false; };
+            }
+        };
+        loadGallery();
+        const timer = window.setInterval(loadGallery, 10000);
+        return () => {
+            active = false;
+            window.clearInterval(timer);
+        };
     }, []);
 
-    const liveSeason = content.seasons.find((season) => season.status === "live");
+    const liveSeason = content.seasons.find((season) => season.status === "live") || content.seasons[0];
+    const exhibitionSlug = liveSeason?.slug || "dharwad-season";
     const featuredSeries = content.series.filter((series) => series.season_slug === liveSeason?.slug).slice(0, 3);
 
     const addBox = (box) => {
@@ -57,14 +72,14 @@ export default function Home() {
         <main>
             <section className="home-hero spotlight">
                 <div className="hero-copy">
-                    <p className="eyebrow">A living archive of Indian craft</p>
+                    <p className="eyebrow">A living archive of craft</p>
                     <h1 className="hero-title">Small worlds.<br /><em>Made by hand.</em></h1>
                     <p className="hero-description">
                         Each season, we follow a thread into a place, meet the makers who keep it alive,
                         and bring a small piece of that story to your door.
                     </p>
                     <div className="hero-actions">
-                        <Link className="button" to="/exhibition/kutch-resonance" data-testid="home-exhibition-link">
+                        <Link className="button" to={`/exhibition/${encodeURIComponent(exhibitionSlug)}`} data-testid="home-exhibition-link">
                             Enter the exhibition
                         </Link>
                         <Link className="quiet-link" to="/vault" data-testid="home-vault-link">
@@ -72,16 +87,16 @@ export default function Home() {
                         </Link>
                     </div>
                     <div className="hero-caption">
-                        <span className="eyebrow">01 / CURRENT LETTER</span>
-                        <span>{liveSeason ? `${liveSeason.region} · ${liveSeason.country}` : "Kutch, Gujarat, India"}</span>
+                        <span className="eyebrow">{liveSeason?.status === "past" ? "ARCHIVE / COMPLETED" : "01 / CURRENT LETTER"}</span>
+                        <span>{liveSeason ? `${liveSeason.region} · ${liveSeason.country}` : "Explore the archive"}</span>
                     </div>
                 </div>
                 <div className="hero-art" role="img" aria-label="A handmade artifact in a dark gallery">
                     {liveSeason?.hero_image && <img src={mediaUrl(liveSeason.hero_image)} alt="" />}
                     <div className="hero-art-label">
-                        <span className="eyebrow">SEASON I</span>
-                        <strong>{liveSeason?.title || "Kutch Resonance"}</strong>
-                        <span>Gujarat, India</span>
+                        <span className="eyebrow">SEASON {String(liveSeason?.number ?? 0).padStart(2, "0")}</span>
+                        <strong>{liveSeason?.title || "Exhibitions in focus"}</strong>
+                        <span>{liveSeason?.region || "Across regions"}</span>
                     </div>
                 </div>
                 <span className="hero-index">smol / 01</span>
@@ -90,7 +105,9 @@ export default function Home() {
             {error && <div className="notice notice-error" role="alert" data-testid="home-load-error">{error}</div>}
             <section className="marquee-band" aria-label="Craft traditions">
                 <div className="marquee-track">
-                    {["Ajrakh block print", "Rabari embroidery", "Rogan oil painting", "Bell metal craft", "Kutch clay"].map((craft) => (
+                    {(featuredSeries.length
+                        ? featuredSeries.map((series) => series.craft)
+                        : ["Textiles", "Woodwork", "Ceramics", "Printmaking", "Basketry"]).map((craft) => (
                         <span key={craft}>{craft}<i aria-hidden="true"> · </i></span>
                     ))}
                 </div>
@@ -99,11 +116,11 @@ export default function Home() {
             <section className="content-section">
                 <div className="split-heading">
                     <div>
-                        <p className="eyebrow">The current season</p>
-                        <h2 className="display-title">{liveSeason?.title || "Kutch Resonance"}</h2>
+                        <p className="eyebrow">{liveSeason?.status === "past" ? "Completed exhibition" : "The current season"}</p>
+                        <h2 className="display-title">{liveSeason?.title || "Explore the exhibitions"}</h2>
                     </div>
                     <p className="section-description">
-                        {liveSeason?.description || "A season of block print, thread, oil, metal and clay from Kutch."}
+                        {liveSeason?.description || "Discover limited collections and the stories behind their makers."}
                     </p>
                 </div>
                 {featuredSeries.length ? (
@@ -158,7 +175,7 @@ export default function Home() {
                                     <span className="box-seal">SEALED</span>
                                 </div>
                                 <div className="box-card-copy">
-                                    <p className="eyebrow">A Kutch letter</p>
+                                    <p className="eyebrow">A seasonal edition</p>
                                     <h3>{box.name || "Seasonal Blind Box"}</h3>
                                     <p>Common 60% · Rare 30% · Secret 10%</p>
                                     <div className="box-card-footer">
@@ -184,7 +201,7 @@ export default function Home() {
                         <p className="eyebrow">Collected by the gallery</p>
                         <h2 className="display-title">Selected works</h2>
                     </div>
-                    <Link to="/exhibition/kutch-resonance" className="quiet-link">View the exhibition ↗</Link>
+                    <Link to={`/exhibition/${encodeURIComponent(exhibitionSlug)}`} className="quiet-link">View the exhibition ↗</Link>
                 </div>
                 {content.artworks.length ? (
                     <div className="artwork-grid">

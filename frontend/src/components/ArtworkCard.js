@@ -21,8 +21,15 @@ export default function ArtworkCard({ artwork, onBuy, actionLabel = "Add to bask
                 <p className="eyebrow">{artwork.kind || "Craft"}{artwork.artist_name ? ` · ${artwork.artist_name}` : ""}</p>
                 <h3>{artwork.title}</h3>
                 <p>{artwork.description}</p>
+                {artwork.edition_size && (
+                    <p className="artwork-edition">
+                        Limited edition of {artwork.edition_size}
+                        {artwork.remaining_quantity != null ? ` · ${artwork.remaining_quantity} remaining` : ""}
+                    </p>
+                )}
                 <div className="artwork-card-footer">
                     <span className="price-label">{formatPrice(artwork.price)}</span>
+                    {artwork.for_blindbox && artwork.status !== "sold_out" && <span className="sold-label">Blind-box only</span>}
                     {onBuy && artwork.status !== "sold_out" && artwork.price != null && (
                         <button
                             type="button"

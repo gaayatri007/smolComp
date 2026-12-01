@@ -13,6 +13,7 @@ const EMPTY_ADMIN_DATA = {
     artworks: [],
     boxes: [],
     polls: [],
+    newsletters: [],
 };
 
 function Admin() {
@@ -25,38 +26,49 @@ function Admin() {
     const [userSearch, setUserSearch] = useState("");
     const [roleFilter, setRoleFilter] = useState("all");
     const [demoCredentials, setDemoCredentials] = useState([]);
+    const [exhibitionLink, setExhibitionLink] = useState("");
+    const isAdmin = user?.role === "admin";
+    const canCurate = isAdmin || user?.role === "curator";
 
     const loadAdminData = useCallback(async (showLoading = false) => {
         if (showLoading) setPageLoading(true);
         try {
-            const [overview, users, submissions, seasons, series, artworks, boxes, polls] = await Promise.all([
-                api("/admin/overview"),
-                api("/admin/users"),
-                api("/admin/submissions"),
+            const [seasons, series, artworks, boxes, polls, newsletters] = await Promise.all([
                 api("/admin/seasons"),
                 api("/admin/series"),
                 api("/admin/artworks"),
                 api("/admin/boxes"),
                 api("/admin/polls"),
+                api("/admin/newsletters"),
             ]);
-            setData({ overview, users, submissions, seasons, series, artworks, boxes, polls });
+            let overview = {};
+            let users = [];
+            let submissions = [];
+            if (user?.role === "admin") {
+                [overview, users, submissions] = await Promise.all([
+                    api("/admin/overview"),
+                    api("/admin/users"),
+                    api("/admin/submissions"),
+                ]);
+            }
+            setData({ overview, users, submissions, seasons, series, artworks, boxes, polls, newsletters });
             setError("");
         } catch (requestError) {
             setError(requestError.message);
         } finally {
             setPageLoading(false);
         }
-    }, []);
+    }, [user]);
 
     useEffect(() => {
-        if (user?.role === "admin") loadAdminData(true);
-    }, [user, loadAdminData]);
+        if (canCurate) loadAdminData(true);
+    }, [canCurate, loadAdminData]);
 
     useEffect(() => {
-        if (user?.role !== "admin") return undefined;
+        if (!canCurate) return undefined;
         const timer = window.setInterval(() => loadAdminData(), 15000);
         return () => window.clearInterval(timer);
-    }, [user, loadAdminData]);
+    }, [canCurate, loadAdminData]);
 
     const filteredUsers = useMemo(() => {
         const query = userSearch.trim().toLowerCase();
@@ -127,11 +139,14 @@ function Admin() {
         setError("");
         setNotice("");
         try {
-            await api(endpoint, {
+            const result = await api(endpoint, {
                 method: "POST",
                 body: JSON.stringify(getPayload(new FormData(form))),
             });
             form.reset();
+            if (endpoint === "/admin/seasons" && result.slug) {
+                setExhibitionLink(`${window.location.origin}/exhibition/${encodeURIComponent(result.slug)}`);
+            }
             setNotice(successMessage);
             await loadAdminData();
         } catch (requestError) {
@@ -176,7 +191,7 @@ function Admin() {
     };
 
     const toggleSeason = async (season) => {
-        const status = season.status === "live" ? "upcoming" : "live";
+        const status = season.status === "live" ? "draft" : "live";
         setBusy(`season-${season.slug}`);
         setError("");
         try {
@@ -184,7 +199,9 @@ function Admin() {
                 method: "PATCH",
                 body: JSON.stringify({ status }),
             });
-            setNotice(`${season.title} is now ${status}.`);
+            setNotice(status === "draft"
+                ? `${season.title} is offline. Its public link is no longer available.`
+                : `${season.title} is now live.`);
             await loadAdminData();
         } catch (requestError) {
             setError(requestError.message);
@@ -203,15 +220,28 @@ function Admin() {
         }
     };
 
+    const copyExhibitionLink = async (season) => {
+        const url = `${window.location.origin}/exhibition/${encodeURIComponent(season.slug)}`;
+        try {
+            await navigator.clipboard.writeText(url);
+            setExhibitionLink(url);
+            setNotice("Exhibition link copied. Anyone using the deployed gallery can open it.");
+        } catch {
+            setExhibitionLink(url);
+            setError("Could not access the clipboard. The exhibition link is shown below.");
+        }
+    };
+
     if (loading || pageLoading) return <PageLoader />;
-    if (!user || user.role !== "admin") {
+    if (!user || !canCurate) {
         return (
             <div className="page-wrap">
                 <section className="empty-panel">
                     <p className="eyebrow">Curator access</p>
                     <h1 className="display-title">This studio is private.</h1>
-                    <p>Sign in with an administrator account to manage the gallery.</p>
-                    <Link to="/login/admin" className="button">Admin sign in</Link>
+                    <p>Sign in with the demo curator account or your private admin account to manage the gallery.</p>
+                    <Link to="/login/curator" className="button">Demo curator sign in</Link>
+                    <Link to="/login/admin" className="quiet-link">Private admin sign in</Link>
                 </section>
             </div>
         );
@@ -223,7 +253,9 @@ function Admin() {
                 <div>
                     <p className="eyebrow">The curator studio</p>
                     <h1 className="display-title">Gallery management</h1>
-                    <p>Review people and submissions, shape each season, and keep the public gallery current.</p>
+                    <p>{isAdmin
+                        ? "Review people and submissions, shape each season, and keep the public gallery current."
+                        : "Manage exhibitions and gallery newsletters. This shared demo account cannot manage users or artist submissions."}</p>
                 </div>
                 <button className="button button-quiet" onClick={() => loadAdminData(true)} disabled={Boolean(busy)} type="button">
                     Refresh now
@@ -233,39 +265,54 @@ function Admin() {
             {error && <div className="notice notice-error" role="alert">{error}</div>}
             {notice && <div className="notice notice-success" role="status">{notice}</div>}
 
-            <section className="admin-metrics" aria-label="Gallery overview">
+            {isAdmin && <section className="admin-metrics" aria-label="Gallery overview">
                 <div className="metric-card"><span>People</span><strong>{data.overview.total_users ?? data.users.length}</strong></div>
                 <div className="metric-card"><span>Artists waiting</span><strong>{data.overview.pending_artists ?? data.users.filter((item) => item.role === "artist" && item.status === "pending").length}</strong></div>
                 <div className="metric-card"><span>Submissions</span><strong>{data.overview.pending_submissions ?? data.submissions.filter((item) => item.status === "pending").length}</strong></div>
                 <div className="metric-card"><span>Seasons</span><strong>{data.seasons.length}</strong></div>
-            </section>
-            <p className="admin-refresh-note">People, artists, and gallery activity refresh automatically every 15 seconds.</p>
+            </section>}
+            <p className="admin-refresh-note">{isAdmin ? "People, artists, and gallery activity refresh automatically every 15 seconds." : "Exhibitions and gallery content refresh automatically every 15 seconds."}</p>
 
-            <section className="admin-section">
+            {isAdmin && <section className="admin-section">
                 <div className="admin-section-heading">
                     <div><p className="eyebrow">Starter collection</p><h2>Make the gallery feel alive</h2></div>
                     <button className="button" type="button" onClick={seedDemoCollection} disabled={Boolean(busy)}>
                         {busy === "seed" ? "Preparing..." : "Set up sample seasons & artists"}
                     </button>
                 </div>
-                <p>Creates the bundled sample seasons, artwork, blind boxes, polls, approved artist previews, and a customer preview account. Existing records are left in place. New passwords are generated securely and displayed to you once.</p>
+                <p>Ensures the shared demo accounts, the completed Dharwad archive, sample reviews, and gallery posts are present. All sample artists can sign in. Setup is safe to repeat and preserves each collector's current sandbox credit balance.</p>
                 {demoCredentials.length > 0 && (
                     <div className="demo-credentials" role="status">
                         <div className="admin-section-heading">
-                            <h3>New sample artist logins</h3>
-                            <button type="button" className="button button-small button-quiet" onClick={copyCredentials}>Copy logins</button>
+                            <h3>Shared demo logins</h3>
+                            <div className="demo-credential-actions">
+                                <button type="button" className="button button-small button-quiet" onClick={copyCredentials}>Copy logins</button>
+                                <button type="button" className="button button-small" onClick={() => window.print()}>Print / Save PDF</button>
+                            </div>
                         </div>
-                        <p>Save these credentials now. They will disappear when you leave or refresh this page.</p>
+                        <p>These are fictional accounts with a shared demo-only password, also listed in DEMO_ACCOUNTS.md. Addresses use reserved example.com domains; no email is sent. Never use these credentials for a real account.</p>
+                        <p className="demo-pdf-disclaimer">Fictional demo sign-ins only — these addresses are not inboxes. Sandbox credits have no cash value.</p>
                         <ul>
                             {demoCredentials.map((account) => (
-                                <li key={account.email}><strong>{account.name} · {account.role}</strong><span>{account.email}</span><code>{account.password}</code></li>
+                                <li key={account.email}>
+                                    <strong>{account.name} · {account.segment}</strong>
+                                    <span>{account.email}<small>{account.role} · {account.status}</small></span>
+                                    <code>{account.password}</code>
+                                    {account.role === "customer" && <em>{Number(account.sandbox_credits || 0).toLocaleString()} sandbox credits · no cash value</em>}
+                                </li>
                             ))}
                         </ul>
                     </div>
                 )}
-            </section>
+            </section>}
+            {exhibitionLink && (
+                <div className="notice notice-info exhibition-share" role="status">
+                    <span>Shareable exhibition URL: <a href={exhibitionLink}>{exhibitionLink}</a></span>
+                    <button className="button button-small button-quiet" type="button" onClick={() => copyExhibitionLink({ slug: exhibitionLink.split("/").pop() })}>Copy link</button>
+                </div>
+            )}
 
-            <section className="admin-section">
+            {isAdmin && <section className="admin-section">
                 <div className="admin-section-heading">
                     <div><p className="eyebrow">Community</p><h2>People and artist accounts</h2></div>
                     <span className="admin-result-count">{filteredUsers.length} of {data.users.length}</span>
@@ -279,6 +326,7 @@ function Admin() {
                             <option value="all">Everyone</option>
                             <option value="customer">Customers</option>
                             <option value="artist">Artists</option>
+                            <option value="curator">Curators</option>
                             <option value="admin">Admins</option>
                         </select>
                     </label>
@@ -314,7 +362,7 @@ function Admin() {
                         ))}
                     </div>
                 )}
-            </section>
+            </section>}
 
             <section className="admin-section">
                 <div className="admin-section-heading">
@@ -326,13 +374,15 @@ function Admin() {
                         region: form.get("region"),
                         description: form.get("description"),
                         hero_image: form.get("hero_image"),
-                    }), "Season created.")}>
+                        status: form.get("status"),
+                    }), "Exhibition hosted. Share its public link with visitors.")}>
                         <h3>Create a season</h3>
                         <label>Season title<input name="title" required placeholder="e.g. Spring in Oaxaca" /></label>
                         <label>Region<input name="region" required placeholder="Region or community" /></label>
+                        <label>Publish status<select name="status" defaultValue="draft"><option value="draft">Keep offline while curating</option><option value="upcoming">Schedule as upcoming</option></select></label>
                         <label>Description<textarea name="description" rows="3" required /></label>
                         <label>Hero image URL<input name="hero_image" type="url" placeholder="https://..." /></label>
-                        <button className="button button-small" disabled={Boolean(busy)}>{busy === "create-season" ? "Saving..." : "Create season"}</button>
+                        <button className="button button-small" disabled={Boolean(busy)}>{busy === "create-season" ? "Publishing..." : "Create exhibition"}</button>
                     </form>
 
                     <form className="admin-form" data-form="create-series" onSubmit={(event) => submitContent(event, "/admin/series", (form) => ({
@@ -341,6 +391,9 @@ function Admin() {
                         craft: form.get("craft"),
                         description: form.get("description"),
                         cover_image: form.get("cover_image"),
+                        packaging_material: form.get("packaging_material"),
+                        packaging_artist: form.get("packaging_artist"),
+                        packaging_story: form.get("packaging_story"),
                     }), "Collection created.")}>
                         <h3>Create a collection</h3>
                         <label>Season<select name="season_slug" required defaultValue=""><option value="" disabled>Select a season</option>{data.seasons.map((season) => <option key={season.slug} value={season.slug}>{season.title}</option>)}</select></label>
@@ -348,6 +401,9 @@ function Admin() {
                         <label>Craft or medium<input name="craft" required placeholder="e.g. Woven textiles" /></label>
                         <label>Description<textarea name="description" rows="3" required /></label>
                         <label>Cover image URL<input name="cover_image" type="url" placeholder="https://..." /></label>
+                        <label>Packaging material<input name="packaging_material" placeholder="Recycled board, paper pulp..." /></label>
+                        <label>Packaging artist<input name="packaging_artist" placeholder="Artist profile name for the small QR" /></label>
+                        <label>Packaging story<textarea name="packaging_story" rows="2" placeholder="Explain the material and QR credits" /></label>
                         <button className="button button-small" disabled={Boolean(busy) || data.seasons.length === 0}>{busy === "create-series" ? "Saving..." : "Create collection"}</button>
                     </form>
 
@@ -362,6 +418,8 @@ function Admin() {
                             description: form.get("description"),
                             image: form.get("image"),
                             price: Number(form.get("price")),
+                            rarity: form.get("rarity"),
+                            edition_size: Number(form.get("edition_size")),
                         };
                     }, "Artwork added to the gallery.")}>
                         <h3>Add artwork</h3>
@@ -371,7 +429,9 @@ function Admin() {
                         <label>Type<input name="kind" required placeholder="e.g. Ceramic vessel" /></label>
                         <label>Description<textarea name="description" rows="3" required /></label>
                         <label>Image URL<input name="image" type="url" required placeholder="https://..." /></label>
-                        <label>Price (USD)<input name="price" type="number" min="0" step="0.01" required /></label>
+                        <label>Price (INR)<input name="price" type="number" min="1" step="1" required /></label>
+                        <label>Rarity<select name="rarity" defaultValue="common"><option value="common">Common</option><option value="rare">Rare</option><option value="secret">Secret (one per series)</option></select></label>
+                        <label>Limited edition size<input name="edition_size" type="number" min="1" max="10000" defaultValue="10" required /></label>
                         <button className="button button-small" disabled={Boolean(busy) || data.series.length === 0}>{busy === "create-artwork" ? "Saving..." : "Add artwork"}</button>
                     </form>
 
@@ -383,8 +443,8 @@ function Admin() {
                     }), "Blind box added to the collection.")}>
                         <h3>Create a blind box</h3>
                         <label>Collection<select name="series_slug" required defaultValue=""><option value="" disabled>Select a collection</option>{data.series.map((item) => <option key={item.slug} value={item.slug}>{item.title}</option>)}</select></label>
-                        <label>Box name<input name="name" required placeholder="e.g. Kutch seasonal letter" /></label>
-                        <label>Price (USD)<input name="price" type="number" min="0" step="0.01" required /></label>
+                        <label>Box name<input name="name" required placeholder="e.g. Seasonal collection box" /></label>
+                        <label>Price (INR)<input name="price" type="number" min="1" step="1" required /></label>
                         <label>Image URL<input name="image" type="url" placeholder="https://..." /></label>
                         <button className="button button-small" disabled={Boolean(busy) || data.series.length === 0}>{busy === "create-box" ? "Saving..." : "Create blind box"}</button>
                     </form>
@@ -412,8 +472,9 @@ function Admin() {
                                 <span><strong>{season.title}</strong><small>{season.region || season.slug}</small></span>
                                 <span className={`status-pill status-${season.status || "live"}`}>{season.status || "live"}</span>
                                 <button className="button button-small button-quiet" type="button" onClick={() => toggleSeason(season)} disabled={Boolean(busy)}>
-                                    {season.status === "live" ? "Pause season" : "Make live"}
+                                    {season.status === "live" ? "Take offline" : season.status === "draft" ? "Publish now" : "Make live"}
                                 </button>
+                                <button className="button button-small button-quiet" type="button" onClick={() => copyExhibitionLink(season)}>Copy public link</button>
                             </article>
                         ))}
                     </div>
@@ -456,6 +517,25 @@ function Admin() {
 
             <section className="admin-section">
                 <div className="admin-section-heading">
+                    <div><p className="eyebrow">From the curator</p><h2>Write a gallery newsletter</h2></div>
+                    <Link className="button button-small button-quiet" to="/newsletters">View gallery letters</Link>
+                </div>
+                <p>Published letters are immediately available to signed-in collectors, makers, and curators, who can comment on each one.</p>
+                <form className="admin-form newsletter-editor" data-form="create-newsletter" onSubmit={(event) => submitContent(event, "/admin/newsletters", (form) => ({
+                    title: form.get("title"),
+                    body: form.get("body"),
+                }), "Newsletter published.")}>
+                    <label>Headline<input name="title" required maxLength={180} placeholder="A note from the gallery" /></label>
+                    <label>Newsletter<textarea name="body" rows="7" required maxLength={12000} placeholder="Share an exhibition announcement, studio note, or update..." /></label>
+                    <button className="button button-small" disabled={Boolean(busy)}>{busy === "create-newsletter" ? "Publishing..." : "Publish newsletter"}</button>
+                </form>
+                {data.newsletters.length > 0 && <div className="admin-newsletter-list">
+                    {data.newsletters.slice(0, 5).map((letter) => <article key={letter.id}><strong>{letter.title}</strong><span>{letter.published ? "Published" : "Draft"} · {letter.created_at ? new Date(letter.created_at).toLocaleDateString() : ""}</span></article>)}
+                </div>}
+            </section>
+
+            {isAdmin && <section className="admin-section">
+                <div className="admin-section-heading">
                     <div><p className="eyebrow">Artist submissions</p><h2>Review the work</h2></div>
                 </div>
                 {data.submissions.length === 0 ? <p className="empty-state">No submissions yet.</p> : (
@@ -476,7 +556,7 @@ function Admin() {
                         ))}
                     </div>
                 )}
-            </section>
+            </section>}
         </div>
     );
 }

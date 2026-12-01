@@ -2,15 +2,40 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import SectionHeading from "@/components/SectionHeading";
 import { useCart } from "@/context/CartContext";
-import { formatPrice, mediaUrl } from "@/lib/api";
+import { api, formatPrice, mediaUrl } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 
 export default function Cart() {
     const { items, removeItem, setQuantity, clearCart } = useCart();
+    const { user, refreshUser } = useAuth();
     const [notice, setNotice] = useState("");
+    const [error, setError] = useState("");
+    const [checkoutBusy, setCheckoutBusy] = useState(false);
     const total = useMemo(
         () => items.reduce((sum, item) => sum + Number(item.price || 0) * (item.quantity || 1), 0),
         [items],
     );
+
+    const demoCheckout = async () => {
+        setCheckoutBusy(true);
+        setError("");
+        setNotice("");
+        try {
+            const result = await api("/my/demo-checkout", {
+                method: "POST",
+                body: JSON.stringify({
+                    items: items.map((item) => ({ id: item.id, type: item.type, quantity: item.quantity || 1 })),
+                }),
+            });
+            await refreshUser();
+            clearCart();
+            setNotice(`Demo checkout complete. ${result.spent} sandbox credits spent; ${result.demo_credits} remain. No payment was taken.`);
+        } catch (requestError) {
+            setError(requestError.message);
+        } finally {
+            setCheckoutBusy(false);
+        }
+    };
 
     return (
         <main className="page-wrap">
@@ -20,6 +45,7 @@ export default function Cart() {
                 description="Keep a small list of the pieces you want to return to. Your basket is saved in this browser."
             />
             {notice && <div className="notice notice-info" role="status">{notice}</div>}
+            {error && <div className="notice notice-error" role="alert">{error}</div>}
             {items.length ? (
                 <>
                     <section className="cart-list" aria-label="Items in your basket">
@@ -64,24 +90,19 @@ export default function Cart() {
                         </div>
                         <div className="cart-summary-actions">
                             <button className="button button-quiet" type="button" onClick={clearCart}>Clear basket</button>
-                            <button
-                                className="button"
-                                type="button"
-                                onClick={() => setNotice("Checkout is paused for this free demo. No payment will be taken; the basket is here to preview the collector experience.")}
-                                data-testid="cart-checkout"
-                            >
-                                Continue to checkout
-                            </button>
+                            {user?.role === "customer" && user?.is_demo
+                                ? <button className="button" type="button" onClick={demoCheckout} disabled={checkoutBusy} data-testid="cart-checkout">{checkoutBusy ? "Using credits..." : "Use sandbox credits"}</button>
+                                : <button className="button" type="button" onClick={() => setNotice("Checkout is paused for this free demo. No payment will be taken; the basket is here to preview the collector experience.")} data-testid="cart-checkout">Continue to checkout</button>}
                         </div>
                     </section>
-                    <p className="cart-payment-note">Checkout is not enabled yet. Payments require a separately configured Stripe test account.</p>
+                    <p className="cart-payment-note">{user?.is_demo ? `Demo wallet: ${Number(user.demo_credits || 0).toLocaleString()} sandbox credits. These credits have no cash value.` : "Checkout is not enabled yet. Payments require a separately configured Stripe test account."}</p>
                 </>
             ) : (
                 <div className="empty-panel cart-empty">
                     <p className="eyebrow">Nothing collected yet</p>
                     <h2>A good story can wait here.</h2>
                     <p>Add a piece or a seasonal box from the exhibition. It will stay in this browser's basket.</p>
-                    <Link className="button" to="/exhibition/kutch-resonance">Browse the collection</Link>
+                    <Link className="button" to="/exhibition/current">Browse the collection</Link>
                 </div>
             )}
         </main>

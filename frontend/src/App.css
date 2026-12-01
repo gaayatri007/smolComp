@@ -1995,3 +1995,546 @@
         grid-template-columns: 1fr;
     }
 }
+
+.artist-approved {
+    display: inline-grid;
+    width: 18px;
+    height: 18px;
+    place-items: center;
+    border: 1px solid rgba(212, 175, 55, 0.75);
+    border-radius: 50%;
+    color: var(--goldlight);
+    font: 11px "Space Mono", monospace;
+    vertical-align: middle;
+}
+
+.artist-card-copy h2 a,
+.series-maker-links a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.artist-card-copy h2 a:hover,
+.series-maker-links a:hover {
+    color: var(--goldlight);
+}
+
+.series-maker-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: 16px;
+}
+
+.series-maker-links a {
+    font-size: 11px;
+}
+
+.artist-profile-hero {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: minmax(180px, 0.7fr) minmax(0, 1.3fr);
+    align-items: center;
+    gap: clamp(24px, 6vw, 72px);
+}
+
+.artist-profile-portrait {
+    min-height: 280px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: linear-gradient(145deg, #32302a, #17171a);
+    color: var(--goldlight);
+    font: 48px "Cormorant Garamond", Georgia, serif;
+}
+
+.artist-profile-portrait img {
+    width: 100%;
+    height: 100%;
+    min-height: 280px;
+    object-fit: cover;
+}
+
+.artist-profile-hero h1 {
+    margin: 10px 0 16px;
+}
+
+.artist-profile-hero > div:last-child > p:last-child {
+    max-width: 620px;
+    color: #aaa69d;
+    line-height: 1.8;
+}
+
+.artist-profile-demo {
+    position: static;
+    display: inline-block;
+    margin-bottom: 12px;
+}
+
+.artist-exhibition-links,
+.newsletter-list,
+.admin-newsletter-list {
+    display: grid;
+    gap: 12px;
+}
+
+.artist-exhibition-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    padding: 18px;
+    border: 1px solid rgba(245, 242, 236, 0.1);
+    color: var(--bone);
+    text-decoration: none;
+}
+
+.artist-exhibition-link span:first-child,
+.artist-exhibition-link small {
+    display: block;
+}
+
+.artist-exhibition-link small {
+    margin-top: 6px;
+    color: #aaa69d;
+}
+
+.artist-exhibition-link:hover {
+    border-color: rgba(212, 175, 55, 0.5);
+}
+
+.demo-wallet {
+    margin: 22px 0;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    background: rgba(212, 175, 55, 0.05);
+}
+
+.demo-wallet strong {
+    font: 24px "Cormorant Garamond", Georgia, serif;
+    color: var(--goldlight);
+}
+
+.demo-wallet p:last-child {
+    max-width: 420px;
+    color: #aaa69d;
+    font-size: 12px;
+}
+
+.recommendation-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+}
+
+.recommendation-card {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(245, 242, 236, 0.1);
+    color: var(--bone);
+    text-decoration: none;
+}
+
+.recommendation-card img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+}
+
+.recommendation-card > span {
+    padding: 18px;
+    display: grid;
+    gap: 8px;
+}
+
+.recommendation-card small,
+.recommendation-card em {
+    color: var(--goldlight);
+    font-size: 10px;
+    font-style: normal;
+}
+
+.recommendation-card strong {
+    font: 25px "Cormorant Garamond", Georgia, serif;
+}
+
+.recommendation-card > span > span {
+    color: #aaa69d;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.recommendation-card:hover {
+    border-color: rgba(212, 175, 55, 0.55);
+}
+
+.newsletter-list {
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.newsletter-card {
+    padding: clamp(20px, 4vw, 40px);
+    border: 1px solid rgba(245, 242, 236, 0.1);
+    background: #141418;
+}
+
+.newsletter-card h2 {
+    margin: 10px 0 16px;
+    font: 36px "Cormorant Garamond", Georgia, serif;
+}
+
+.newsletter-body {
+    white-space: pre-wrap;
+    color: #d3cfc5;
+    line-height: 1.9;
+}
+
+.newsletter-comments {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(245, 242, 236, 0.1);
+}
+
+.newsletter-comments h3 {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font: 21px "Cormorant Garamond", Georgia, serif;
+}
+
+.newsletter-comments h3 span,
+.newsletter-comment strong {
+    color: var(--goldlight);
+}
+
+.newsletter-comment {
+    margin: 12px 0;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(245, 242, 236, 0.08);
+}
+
+.newsletter-comment p {
+    margin: 6px 0 0;
+    color: #aaa69d;
+    white-space: pre-wrap;
+}
+
+.newsletter-comments form,
+.newsletter-editor {
+    display: grid;
+    gap: 12px;
+}
+
+.newsletter-comments textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid rgba(245, 242, 236, 0.14);
+    background: #0c0c0e;
+    color: var(--bone);
+    resize: vertical;
+}
+
+.newsletter-comments form label {
+    font-size: 12px;
+}
+
+.admin-newsletter-list {
+    margin-top: 20px;
+}
+
+.admin-newsletter-list article {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(245, 242, 236, 0.08);
+}
+
+.admin-newsletter-list span {
+    color: #aaa69d;
+    font-size: 11px;
+}
+
+.demo-credential-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.demo-credentials li {
+    grid-template-columns: minmax(140px, 1fr) minmax(180px, 1fr) minmax(150px, 1fr);
+}
+
+.demo-credentials li small {
+    display: block;
+    margin-top: 4px;
+    color: #aaa69d;
+}
+
+.demo-credentials li em {
+    grid-column: 1 / -1;
+    color: #aaa69d;
+    font-size: 10px;
+    font-style: normal;
+}
+
+.exhibition-share {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    overflow-wrap: anywhere;
+}
+
+.exhibition-share a {
+    color: var(--goldlight);
+}
+
+@media (max-width: 680px) {
+    .artist-profile-hero,
+    .demo-wallet {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .artist-profile-portrait {
+        min-height: 240px;
+    }
+}
+
+@media print {
+    body * {
+        visibility: hidden !important;
+    }
+
+    .demo-credentials,
+    .demo-credentials * {
+        visibility: visible !important;
+    }
+
+    .demo-credentials {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        margin: 0;
+        padding: 24px;
+        border: 0;
+        background: #fff;
+        color: #111;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .demo-credentials .button,
+    .demo-credentials p:not(.demo-pdf-disclaimer) {
+        display: none !important;
+    }
+
+    .demo-pdf-disclaimer {
+        display: block !important;
+        margin: 0 0 16px;
+        color: #333 !important;
+        font-size: 9pt !important;
+    }
+
+    .demo-credentials .admin-section-heading {
+        display: block;
+        margin-bottom: 18px;
+    }
+
+    .demo-credentials h3,
+    .demo-credentials strong,
+    .demo-credentials li,
+    .demo-credentials li span,
+    .demo-credentials code,
+    .demo-credentials li em {
+        color: #111 !important;
+    }
+
+    .demo-credentials li {
+        grid-template-columns: 1.2fr 1.4fr 1.2fr;
+        gap: 12px;
+        padding: 12px 0;
+        border-color: #ddd;
+        font-size: 9pt;
+        break-inside: avoid;
+    }
+}
+
+.series-rating {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 14px 0;
+    color: var(--goldlight);
+    font-family: var(--font-mono, monospace);
+    font-size: 12px;
+}
+
+.series-rating > span {
+    font-size: 20px;
+}
+
+.series-rating small,
+.artwork-edition {
+    color: #aaa69d;
+}
+
+.series-packaging {
+    margin: 18px 0;
+    padding: 16px;
+    border: 1px solid rgba(245, 242, 236, 0.1);
+    background: rgba(12, 12, 14, 0.65);
+}
+
+.series-packaging p {
+    margin: 6px 0;
+    line-height: 1.65;
+}
+
+.series-packaging p strong {
+    color: var(--goldlight);
+}
+
+.series-qr-links {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 16px;
+}
+
+.series-qr {
+    display: flex;
+    align-items: end;
+    gap: 10px;
+    color: var(--bone);
+    font-size: 12px;
+}
+
+.series-qr img {
+    padding: 5px;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    background: #fff;
+    object-fit: contain;
+}
+
+.series-qr-featured img {
+    width: 180px;
+    height: 180px;
+}
+
+.series-qr-credit img {
+    width: 84px;
+    height: 84px;
+}
+
+.series-qr small {
+    color: #aaa69d;
+}
+
+.series-reviews {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(245, 242, 236, 0.1);
+}
+
+.series-reviews h4 {
+    margin: 0 0 12px;
+    font: 20px "Cormorant Garamond", Georgia, serif;
+}
+
+.series-reviews blockquote {
+    margin: 12px 0;
+    padding-left: 12px;
+    border-left: 1px solid rgba(212, 175, 55, 0.45);
+}
+
+.series-reviews blockquote > span {
+    color: var(--goldlight);
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.series-reviews blockquote p {
+    margin: 5px 0;
+}
+
+.series-reviews cite {
+    color: #aaa69d;
+    font-size: 11px;
+    font-style: normal;
+}
+
+.series-review-form {
+    display: grid;
+    gap: 10px;
+    max-width: 440px;
+    margin-top: 14px;
+}
+
+.series-review-form label {
+    display: grid;
+    gap: 5px;
+    font-size: 12px;
+}
+
+.series-review-form select,
+.series-review-form textarea {
+    width: 100%;
+    padding: 9px;
+    border: 1px solid rgba(245, 242, 236, 0.14);
+    background: #0c0c0e;
+    color: var(--bone);
+}
+
+.community-post-form {
+    display: grid;
+    gap: 12px;
+    max-width: 850px;
+    margin: 0 auto 24px;
+    padding: clamp(18px, 3vw, 28px);
+    border: 1px solid rgba(212, 175, 55, 0.26);
+    background: #141418;
+}
+
+.community-post-form h2 {
+    margin: 0;
+    font: 28px "Cormorant Garamond", Georgia, serif;
+}
+
+.community-post-form label {
+    display: grid;
+    gap: 6px;
+    font-size: 12px;
+}
+
+.community-post-form input,
+.community-post-form textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid rgba(245, 242, 236, 0.14);
+    background: #0c0c0e;
+    color: var(--bone);
+}
+
+.community-post-edit {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.community-post-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}

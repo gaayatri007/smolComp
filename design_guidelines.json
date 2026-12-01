@@ -62,7 +62,7 @@
   "layout_and_spacing": {
     "hero_section": "Kinetic Hero with line-by-line masked text reveal, signature canvas backdrop, floating edition badges, season countdown timer, and Lenis momentum scroll trigger",
     "grid_modes": {
-      "mode_a_tetris_gallery": "grid-cols-1 md:grid-cols-8 lg:grid-cols-12 gap-8 lg:gap-12 for showcasing Season 1 Kutch collection (Hero spotlight span-8, square artifact span-4, tall tapestry span-4 row-span-2)",
+      "mode_a_tetris_gallery": "grid-cols-1 md:grid-cols-8 lg:grid-cols-12 gap-8 lg:gap-12 for showcasing a featured exhibition (Hero spotlight span-8, square artifact span-4, tall tapestry span-4 row-span-2)",
       "mode_b_dashboard": "grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 for Admin panel, Artist submissions, and Customer artifact vault"
     },
     "navigation": "Sticky glassmorphism header (z-50) with smolComp mark SVG favicon logo, Season badge, Nav links (Exhibition, Blind Box, Secret Vault, Timeless, Region Poll, Cart), and Role-Switch Auth quick actions"
@@ -70,15 +70,15 @@
   "key_components": [
     {
       "name": "KineticHero",
-      "description": "Awwwards signature on-load reveal with staggered split-line text animation, ambient gallery lighting, and interactive Season 1: Kutch banner."
+      "description": "Awwwards signature on-load reveal with staggered split-line text animation, ambient gallery lighting, and an interactive featured-exhibition banner."
     },
     {
       "name": "EditorialMarquee",
-      "description": "Slow organic drift marquee featuring traditional Kutch craft terms (Ajrakh Block Print • Rabari Embroidery • Rogan Oil Painting • Bell Metal Craft • Kutch Clay Pottery) in muted gold Cormorant Garamond."
+      "description": "Slow organic drift marquee featuring craft terms from the featured exhibition in muted gold Cormorant Garamond."
     },
     {
       "name": "SeasonalExhibitionGrid",
-      "description": "Spotlight catalog of buyable artifacts from Kutch artists with hi-res image modal zoom, artist bio popover, technique tag, price, and Add to Cart / Buy Now."
+      "description": "Spotlight catalog of buyable works from the featured exhibition's artists with hi-res image modal zoom, artist bio popover, technique tag, price, and Add to Cart / Buy Now."
     },
     {
       "name": "BlindBoxGachaExperience",
@@ -122,7 +122,7 @@
     "embroidered_fabric": "https://images.unsplash.com/photo-1701964620963-4dcaab6d020f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHwxfHx0ZXh0aWxlJTIwZW1icm9pZGVyeSUyMGJsb2NrJTIwcHJpbnQlMjBzaWxrJTIwYXJ0aXNhbiUyMHBhdHRlcm58ZW58MHx8fHwxNzk0MzY4MTgyfDA&ixlib=rb-4.1.0&q=85"
   },
   "instructions_to_main_agent": [
-    "Ensure smolComp branding is consistent with Season 1 focus: Kutch, Gujarat, India.",
+    "Keep smolComp branding region-neutral; each exhibition may identify its own place, makers, and traditions.",
     "Implement distinct routes/views for Customer, Artist, and Admin portals.",
     "Include a dynamic blind-box gacha system with suspenseful unpacking animation.",
     "Add test-id attributes to all interactive elements for test automation.",

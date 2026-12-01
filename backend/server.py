@@ -3,7 +3,6 @@ import logging
 import os
 import random
 import re
-import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -48,6 +47,25 @@ JWT_ALGORITHM = 'HS256'
 STRIPE_API_KEY = os.environ.get('STRIPE_API_KEY', '').strip()
 STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET', '').strip()
 APP_NAME = 'smolcomp'
+DEMO_PASSWORD = 'SmolCompDemo2026!'
+
+DEMO_ACCOUNTS = [
+    {'name': 'Irfan Khatri', 'email': 'irfan.khatri@artist.example.com', 'role': 'artist', 'status': 'approved', 'craft': 'Ajrakh block printing', 'region': 'Bhuj, Kutch', 'bio': 'A fictional studio preview exploring the small surprises left behind by indigo and resist.', 'profile_image': 'https://images.unsplash.com/photo-1655376407042-b35a5c396cae?crop=entropy&cs=srgb&fm=jpg&q=85'},
+    {'name': 'Lila Rabari', 'email': 'lila.rabari@artist.example.com', 'role': 'artist', 'status': 'approved', 'craft': 'Rabari embroidery', 'region': 'Central Kutch', 'bio': 'A fictional sample maker profile for exploring the artist studio and its submission flow.', 'profile_image': 'https://images.unsplash.com/photo-1701964620963-4dcaab6d020f?crop=entropy&cs=srgb&fm=jpg&q=85'},
+    {'name': 'Ganesh Bihari', 'email': 'ganesh.bihari@artist.example.com', 'role': 'artist', 'status': 'approved', 'craft': 'Rogan art', 'region': 'Nirona, Kutch', 'bio': 'A fictional artist profile for previewing the story behind Rogan Light.', 'profile_image': 'https://images.unsplash.com/photo-1655376407042-b35a5c396cae?crop=entropy&cs=srgb&fm=jpg&q=85'},
+    {'name': 'Karim Lohar', 'email': 'karim.lohar@artist.example.com', 'role': 'artist', 'status': 'approved', 'craft': 'Bell metal casting', 'region': 'Zura, Kutch', 'bio': 'A fictional artist profile for previewing the Bell Metal Echoes collection.', 'profile_image': 'https://images.unsplash.com/photo-1697410154066-7bedf97b8e9a?crop=entropy&cs=srgb&fm=jpg&q=85'},
+    {'name': 'Devi Kumbhar', 'email': 'devi.kumbhar@artist.example.com', 'role': 'artist', 'status': 'approved', 'craft': 'Kutch pottery', 'region': 'Nirona, Kutch', 'bio': 'A fictional sample maker profile for previewing how artist stories appear in the gallery.', 'profile_image': 'https://images.unsplash.com/photo-1697410154066-7bedf97b8e9a?crop=entropy&cs=srgb&fm=jpg&q=85'},
+    {'name': 'Rupa Das', 'email': 'rupa.das@artist.example.com', 'role': 'artist', 'status': 'approved', 'craft': 'Saree weaving', 'region': 'Dharwad, Karnataka', 'bio': 'A fictional sample maker profile for the completed Dharwad exhibition.', 'profile_image': 'https://images.unsplash.com/photo-1701964620963-4dcaab6d020f?crop=entropy&cs=srgb&fm=jpg&q=85'},
+    {'name': 'Mira Khatri', 'email': 'mira.khatri@artist.example.com', 'role': 'artist', 'status': 'approved', 'craft': 'Kasuti embroidery', 'region': 'Dharwad, Karnataka', 'bio': 'A fictional studio exploring counted Kasuti-inspired patterns and reversible stitches.', 'profile_image': 'https://images.unsplash.com/photo-1655376407042-b35a5c396cae?crop=entropy&cs=srgb&fm=jpg&q=85'},
+    {'name': 'Asha Parmar', 'email': 'asha.parmar@artist.example.com', 'role': 'artist', 'status': 'approved', 'craft': 'Wooden toy craft', 'region': 'Dharwad, Karnataka', 'bio': 'Fictional demo maker account for trying the artist studio.'},
+    {'name': 'Devendra Rathwa', 'email': 'devendra.rathwa@artist.example.com', 'role': 'artist', 'status': 'approved', 'craft': 'Cushion textiles', 'region': 'Dharwad, Karnataka', 'bio': 'Fictional demo maker account for trying the artist studio.'},
+    {'name': 'Nandini Das', 'email': 'nandini.das@artist.example.com', 'role': 'artist', 'status': 'approved', 'craft': 'Woven basketry', 'region': 'Dharwad, Karnataka', 'bio': 'Fictional demo maker account for trying the artist studio.'},
+    {'name': 'Leela Nair', 'email': 'leela.nair@artist.example.com', 'role': 'artist', 'status': 'approved', 'craft': 'Digital packaging illustration', 'region': 'Dharwad, Karnataka', 'bio': 'A fictional digital illustrator who created the imagined packaging artwork for the Dharwad blind-box series.', 'profile_image': 'https://images.unsplash.com/photo-1701964620963-4dcaab6d020f?crop=entropy&cs=srgb&fm=jpg&q=85'},
+    {'name': 'Gallery Guest', 'email': 'gallery.guest@customer.example.com', 'role': 'customer', 'status': 'approved', 'craft': '', 'region': '', 'bio': 'A fictional sample collector account for previewing the customer experience.', 'demo_credits': 500},
+    {'name': 'Aarav Collector', 'email': 'aarav.collector@customer.example.com', 'role': 'customer', 'status': 'approved', 'craft': '', 'region': '', 'bio': 'A fictional collector account with a sample exhibition purchase history.', 'demo_credits': 250},
+    {'name': 'Sana Mehta', 'email': 'sana.mehta@customer.example.com', 'role': 'customer', 'status': 'approved', 'craft': '', 'region': '', 'bio': 'A fictional collector account with sandbox credits and sample purchase history.', 'demo_credits': 750},
+    {'name': 'Demo Curator', 'email': 'demo.curator@curator.example.com', 'role': 'curator', 'status': 'approved', 'craft': '', 'region': '', 'bio': 'A shared, limited demo curator account for exhibition and gallery-letter publishing.'},
+]
 
 STORAGE_BASE = (os.environ.get('INTEGRATION_PROXY_URL') or '').strip() or 'https://integrations.emergentagent.com'
 STORAGE_URL = STORAGE_BASE.rstrip('/') + '/objstore/api/v1/storage'
@@ -114,6 +132,68 @@ def set_auth_cookies(response: Response, user_id: str, email: str):
 
 def now_utc():
     return datetime.now(timezone.utc)
+
+
+async def provision_demo_accounts():
+    existing_accounts = {}
+    for account in DEMO_ACCOUNTS:
+        existing = await db.users.find_one({'email': account['email']})
+        if existing and (not existing.get('is_demo') or existing.get('role') != account['role']):
+            raise HTTPException(
+                status_code=409,
+                detail=f"Cannot create demo account because {account['email']} belongs to a non-demo or different-role account",
+            )
+        existing_accounts[account['email']] = existing
+
+    credentials = []
+    for account in DEMO_ACCOUNTS:
+        profile = {key: value for key, value in account.items() if key not in ('role', 'status', 'demo_credits')}
+        existing = existing_accounts[account['email']]
+        demo_credits = existing.get('demo_credits', account.get('demo_credits', 0)) if existing else account.get('demo_credits', 0)
+        user_id = existing['_id'] if existing else str(uuid.uuid4())
+        values = {
+            **profile,
+            'password_hash': hash_password(DEMO_PASSWORD),
+            'role': account['role'],
+            'status': 'approved',
+            'demo_credits': demo_credits,
+            'is_demo': True,
+            'id': existing.get('id', user_id) if existing else user_id,
+        }
+        if existing:
+            await db.users.update_one({'_id': user_id}, {'$set': values})
+        else:
+            await db.users.insert_one({
+                '_id': user_id,
+                **values,
+                'created_at': now_utc(),
+            })
+        credentials.append({
+            'name': account['name'],
+            'email': account['email'],
+            'role': account['role'],
+            'status': 'approved',
+            'segment': {
+                'artist': 'Approved maker',
+                'customer': 'Collector',
+                'curator': 'Demo curator',
+            }[account['role']],
+            'sandbox_credits': demo_credits,
+            'password': DEMO_PASSWORD,
+        })
+
+        if account['role'] == 'customer' and not await db.purchases.find_one({'user_id': user_id, 'is_demo': True}):
+            past_artwork = await db.artworks.find_one({'title': 'Shadow Vine Kurta'})
+            if past_artwork:
+                await db.purchases.insert_one({
+                    '_id': str(uuid.uuid4()),
+                    'user_id': user_id,
+                    'artwork_id': past_artwork.get('id', past_artwork['_id']),
+                    'season_slug': past_artwork.get('season_slug', 'awadh-pilot'),
+                    'is_demo': True,
+                    'created_at': now_utc(),
+                })
+    return credentials
 
 
 def out(doc):
@@ -221,7 +301,7 @@ class LoginIn(BaseModel):
 
 @api_router.get('/')
 async def root():
-    return {'message': 'smolComp API online', 'season': 'kutch-resonance'}
+    return {'message': 'smolComp API online'}
 
 
 @api_router.post('/auth/register')
@@ -266,7 +346,7 @@ async def login(input: LoginIn, request: Request, response: Response):
         )
         raise HTTPException(status_code=401, detail='Invalid email or password')
     if input.role and input.role != user.get('role'):
-        pretty = {'customer': 'Customer', 'artist': 'Artist', 'admin': 'Admin'}.get(user.get('role'), user.get('role'))
+        pretty = {'customer': 'Customer', 'artist': 'Artist', 'admin': 'Admin', 'curator': 'Demo curator'}.get(user.get('role'), user.get('role'))
         raise HTTPException(status_code=403, detail=f"This account belongs to the {pretty} portal — use the {pretty} entrance")
     if user.get('role') == 'artist' and user.get('status') != 'approved':
         raise HTTPException(status_code=403, detail='Your studio application is still awaiting curation. You will hear from us soon.')
@@ -311,16 +391,31 @@ async def refresh(request: Request, response: Response):
 
 @api_router.get('/seasons')
 async def get_seasons():
-    seasons = await db.seasons.find().to_list(50)
+    seasons = await db.seasons.find({'status': {'$ne': 'draft'}}).to_list(50)
     seasons.sort(key=lambda s: s.get('number', 0), reverse=True)
-    order = {'live': 0, 'upcoming': 1, 'past': 2}
+    order = {'live': 0, 'past': 1, 'upcoming': 2}
     seasons.sort(key=lambda s: order.get(s.get('status'), 3))
     return out_many(seasons)
 
 
+@api_router.get('/seasons/current')
+async def get_current_season():
+    seasons = await db.seasons.find({'status': {'$ne': 'draft'}}).to_list(50)
+    if not seasons:
+        raise HTTPException(status_code=404, detail='No exhibition is currently available')
+    seasons.sort(key=lambda season: season.get('number', 0), reverse=True)
+    current = next((season for season in seasons if season.get('status') == 'live'), None)
+    if current is None:
+        current = next((season for season in seasons if season.get('status') == 'past'), seasons[0])
+    return {
+        'season': out(current),
+        'series': out_many(await db.series.find({'season_slug': current['slug']}).to_list(50)),
+    }
+
+
 @api_router.get('/seasons/{slug}')
 async def get_season(slug: str):
-    season = await db.seasons.find_one({'slug': slug})
+    season = await db.seasons.find_one({'slug': slug, 'status': {'$ne': 'draft'}})
     if not season:
         raise HTTPException(status_code=404, detail='Season not found')
     series = await db.series.find({'season_slug': slug}).to_list(50)
@@ -329,6 +424,8 @@ async def get_season(slug: str):
 
 @api_router.get('/series')
 async def get_series(season: str = '', kind: str = ''):
+    if season and await db.seasons.find_one({'slug': season, 'status': 'draft'}):
+        return []
     q = {}
     if season:
         q['season_slug'] = season
@@ -338,8 +435,64 @@ async def get_series(season: str = '', kind: str = ''):
     return out_many(docs)
 
 
+@api_router.get('/series/{series_slug}/reviews')
+async def get_series_reviews(series_slug: str):
+    if not await db.series.find_one({'slug': series_slug}):
+        raise HTTPException(status_code=404, detail='Series not found')
+    reviews = await db.series_reviews.find({'series_slug': series_slug}).sort('created_at', DESCENDING).to_list(200)
+    ratings = [int(review.get('flowers', 0)) for review in reviews if review.get('flowers')]
+    return {
+        'average_flowers': round(sum(ratings) / len(ratings), 1) if ratings else 0,
+        'review_count': len(ratings),
+        'reviews': [{
+            'id': review['_id'],
+            'author_name': review.get('author_name', 'Gallery member'),
+            'author_role': review.get('author_role', 'customer'),
+            'flowers': review.get('flowers', 0),
+            'body': review.get('body', ''),
+            'created_at': out(review).get('created_at'),
+        } for review in reviews],
+    }
+
+
+class SeriesReviewIn(BaseModel):
+    model_config = ConfigDict(extra='ignore')
+    flowers: int = Field(ge=1, le=10)
+    body: str = Field(default='', max_length=2000)
+
+
+@api_router.post('/series/{series_slug}/reviews')
+async def add_series_review(
+    series_slug: str,
+    input: SeriesReviewIn,
+    user: dict = Depends(require_role('customer', 'artist')),
+):
+    if not await db.series.find_one({'slug': series_slug}):
+        raise HTTPException(status_code=404, detail='Series not found')
+    body = input.body.strip()
+    existing = await db.series_reviews.find_one({'series_slug': series_slug, 'user_id': user['_id']})
+    review = {
+        '_id': existing['_id'] if existing else str(uuid.uuid4()),
+        'series_slug': series_slug,
+        'user_id': user['_id'],
+        'author_name': user.get('name', 'Gallery member'),
+        'author_role': user.get('role', 'customer'),
+        'flowers': input.flowers,
+        'body': body,
+        'created_at': existing.get('created_at', now_utc()) if existing else now_utc(),
+        'updated_at': now_utc(),
+    }
+    if existing:
+        await db.series_reviews.update_one({'_id': existing['_id']}, {'$set': review})
+    else:
+        await db.series_reviews.insert_one(review)
+    return {**out(review), 'id': review['_id']}
+
+
 @api_router.get('/artworks')
 async def get_artworks(series: str = '', season: str = '', timeless: str = '', rarity: str = ''):
+    if season and await db.seasons.find_one({'slug': season, 'status': 'draft'}):
+        return []
     q = {}
     if series:
         q['series_slug'] = series
@@ -358,13 +511,51 @@ async def get_artists():
     docs = await db.users.find({'role': 'artist', 'status': 'approved'}).sort('name', ASCENDING).to_list(500)
     return [{
         'id': artist.get('id') or artist['_id'],
+        'slug': slugify(artist.get('name', '')),
         'name': artist.get('name', ''),
         'craft': artist.get('craft', ''),
         'region': artist.get('region', ''),
         'bio': artist.get('bio', ''),
         'profile_image': artist.get('profile_image', ''),
         'is_demo': bool(artist.get('is_demo')),
+        'approved': artist.get('status') == 'approved',
     } for artist in docs]
+
+
+@api_router.get('/artists/{artist_slug}')
+async def get_artist(artist_slug: str):
+    artist = await db.users.find_one({
+        'role': 'artist',
+        'status': 'approved',
+        '$or': [{'_id': artist_slug}, {'id': artist_slug}, {'name': {'$regex': f'^{re.escape(artist_slug.replace("-", " "))}$', '$options': 'i'}}],
+    })
+    if not artist:
+        artist = await db.users.find_one({
+            'role': 'artist',
+            'status': 'approved',
+            'name': {'$regex': f'^{re.escape(artist_slug.replace("-", " "))}$', '$options': 'i'},
+        })
+    if not artist:
+        raise HTTPException(status_code=404, detail='Artist not found')
+    name = artist.get('name', '')
+    artworks = await db.artworks.find({'artist_name': name}).sort('created_at', DESCENDING).to_list(100)
+    season_slugs = list(dict.fromkeys(a.get('season_slug') for a in artworks if a.get('season_slug')))
+    seasons = await db.seasons.find({'slug': {'$in': season_slugs}}).to_list(50) if season_slugs else []
+    return {
+        'artist': {
+            'id': artist.get('id') or artist['_id'],
+            'slug': slugify(name),
+            'name': name,
+            'craft': artist.get('craft', ''),
+            'region': artist.get('region', ''),
+            'bio': artist.get('bio', ''),
+            'profile_image': artist.get('profile_image', ''),
+            'is_demo': bool(artist.get('is_demo')),
+            'approved': artist.get('status') == 'approved',
+        },
+        'artworks': [public_artwork(a) for a in artworks],
+        'exhibitions': out_many(seasons),
+    }
 
 
 @api_router.get('/boxes')
@@ -373,7 +564,16 @@ async def get_boxes(series: str = ''):
     if series:
         q['series_slug'] = series
     docs = await db.blind_boxes.find(q).to_list(50)
-    return out_many([b for b in docs if b.get('active', True)])
+    visible = []
+    for box in docs:
+        if not box.get('active', True):
+            continue
+        series_doc = await db.series.find_one({'slug': box.get('series_slug')})
+        season = await db.seasons.find_one({'slug': series_doc.get('season_slug')}) if series_doc and series_doc.get('season_slug') else None
+        if season and season.get('status') == 'draft':
+            continue
+        visible.append(box)
+    return out_many(visible)
 
 
 @api_router.get('/vault')
@@ -472,7 +672,7 @@ async def checkout(input: CheckoutIn, user: dict = Depends(get_current_user)):
                 'mode': 'payment',
                 'line_items': [{
                     'price_data': {
-                        'currency': 'usd',
+                        'currency': 'inr',
                         'unit_amount': int(round(amount * 100)),
                         'product_data': {'name': label},
                     },
@@ -496,7 +696,7 @@ async def checkout(input: CheckoutIn, user: dict = Depends(get_current_user)):
         'item_label': label,
         'quantity': input.quantity,
         'amount': amount,
-        'currency': 'usd',
+        'currency': 'inr',
         'status': 'initiated',
         'payment_status': 'pending',
         'fulfilled': False,
@@ -654,6 +854,385 @@ async def my_purchases(user: dict = Depends(get_current_user)):
     return result
 
 
+@api_router.get('/my/recommendations')
+async def my_recommendations(user: dict = Depends(require_role('customer'))):
+    purchases = await db.purchases.find({'user_id': user['_id']}).to_list(500)
+    visited = {purchase.get('season_slug') for purchase in purchases if purchase.get('season_slug')}
+    for purchase in purchases:
+        if purchase.get('season_slug') or not purchase.get('artwork_id'):
+            continue
+        artwork = await db.artworks.find_one({'id': purchase['artwork_id']}, {'season_slug': 1})
+        if artwork and artwork.get('season_slug'):
+            visited.add(artwork['season_slug'])
+
+    candidates = await db.seasons.find({'status': {'$in': ['upcoming', 'live']}}).to_list(100)
+    candidates.sort(key=lambda season: (0 if season.get('status') == 'upcoming' else 1, -int(season.get('number', 0))))
+    recommendations = []
+    for season in candidates:
+        if season.get('slug') in visited:
+            continue
+        recommendations.append({
+            **out(season),
+            'reason': (
+                'A new region to discover, following your collected work from a previous exhibition.'
+                if visited else 'A new exhibition is ready to explore.'
+            ),
+        })
+        if len(recommendations) == 3:
+            break
+    return recommendations
+
+
+class DemoCheckoutItem(BaseModel):
+    model_config = ConfigDict(extra='ignore')
+    id: str
+    type: str
+    quantity: int = Field(default=1, ge=1, le=10)
+
+
+class DemoCheckoutIn(BaseModel):
+    model_config = ConfigDict(extra='ignore')
+    items: List[DemoCheckoutItem] = Field(min_length=1, max_length=20)
+
+
+@api_router.post('/my/demo-checkout')
+async def demo_checkout(input: DemoCheckoutIn, user: dict = Depends(require_role('customer'))):
+    if not user.get('is_demo'):
+        raise HTTPException(status_code=403, detail='Sandbox credits are only available to demo accounts')
+
+    resolved_items = []
+    total = 0.0
+    for item in input.items:
+        if item.type == 'artwork':
+            catalog_item = await db.artworks.find_one({'id': item.id, 'status': 'available'})
+            if not catalog_item or catalog_item.get('price') is None:
+                raise HTTPException(status_code=404, detail='One of the artworks is no longer available')
+            quantity = 1
+        elif item.type == 'box':
+            catalog_item = await db.blind_boxes.find_one({'id': item.id, 'active': True})
+            if not catalog_item:
+                raise HTTPException(status_code=404, detail='One of the blind boxes is no longer available')
+            quantity = item.quantity
+        else:
+            raise HTTPException(status_code=400, detail='Unsupported demo checkout item')
+        amount = float(catalog_item['price']) * quantity
+        total += amount
+        resolved_items.append((item.type, catalog_item, quantity, amount))
+
+    total = round(total, 2)
+    updated_user = await db.users.find_one_and_update(
+        {'_id': user['_id'], 'demo_credits': {'$gte': total}},
+        {'$inc': {'demo_credits': -total}},
+        return_document=True,
+    )
+    if not updated_user:
+        raise HTTPException(status_code=400, detail='Not enough sandbox credits for this basket')
+
+    order_id = str(uuid.uuid4())
+    for kind, catalog_item, quantity, amount in resolved_items:
+        if kind == 'artwork':
+            await db.purchases.insert_one({
+                '_id': str(uuid.uuid4()),
+                'user_id': user['_id'],
+                'artwork_id': catalog_item['id'],
+                'season_slug': catalog_item.get('season_slug', ''),
+                'demo_order_id': order_id,
+                'is_demo': True,
+                'created_at': now_utc(),
+            })
+        else:
+            artworks = await db.artworks.find({
+                'series_slug': catalog_item['series_slug'],
+                'for_blindbox': True,
+            }).to_list(200)
+            for _ in range(quantity):
+                artwork = roll_artwork(catalog_item, artworks)
+                if artwork:
+                    await db.revelations.insert_one({
+                        '_id': str(uuid.uuid4()),
+                        'user_id': user['_id'],
+                        'box_id': catalog_item['id'],
+                        'box_name': catalog_item.get('name', ''),
+                        'series_slug': catalog_item['series_slug'],
+                        'artwork_id': artwork['id'],
+                        'rarity': artwork.get('rarity', 'common'),
+                        'opened': False,
+                        'is_demo': True,
+                        'demo_order_id': order_id,
+                        'created_at': now_utc(),
+                    })
+    return {
+        'ok': True,
+        'order_id': order_id,
+        'spent': total,
+        'demo_credits': float(updated_user.get('demo_credits', 0)),
+    }
+
+
+@api_router.get('/newsletters')
+async def get_newsletters(user: dict = Depends(require_role('customer', 'artist', 'curator', 'admin'))):
+    newsletters = await db.newsletters.find({'published': True}).sort('created_at', DESCENDING).to_list(100)
+    result = []
+    for newsletter in newsletters:
+        comments = await db.newsletter_comments.find({'newsletter_id': newsletter['_id']}).sort('created_at', ASCENDING).to_list(500)
+        result.append({
+            **out(newsletter),
+            'id': newsletter['_id'],
+            'author_id': newsletter.get('author_id', ''),
+            'author_role': newsletter.get('author_role', 'admin'),
+            'post_type': newsletter.get('post_type', 'newsletter'),
+            'is_author': user.get('role') == 'admin' or newsletter.get('author_id') == user['_id'],
+            'comments': [{
+                'id': comment['_id'],
+                'author_name': comment.get('author_name', 'Gallery member'),
+                'body': comment.get('body', ''),
+                'created_at': out(comment).get('created_at'),
+            } for comment in comments],
+        })
+    return result
+
+
+class NewsletterIn(BaseModel):
+    model_config = ConfigDict(extra='ignore')
+    title: str = Field(min_length=1, max_length=180)
+    body: str = Field(min_length=1, max_length=12000)
+
+
+def newsletter_document(input: NewsletterIn, user: dict, post_type: str):
+    title = input.title.strip()
+    body = input.body.strip()
+    if not title or not body:
+        raise HTTPException(status_code=400, detail='Post title and story are required')
+    return {
+        '_id': str(uuid.uuid4()),
+        'title': title,
+        'body': body,
+        'published': True,
+        'author_id': user['_id'],
+        'author_role': user.get('role', ''),
+        'post_type': post_type,
+        'author_name': user.get('name', 'Gallery member'),
+        'created_at': now_utc(),
+    }
+
+
+@api_router.get('/admin/newsletters')
+async def admin_newsletters(admin: dict = Depends(require_role('admin', 'curator'))):
+    docs = await db.newsletters.find().sort('created_at', DESCENDING).to_list(100)
+    return [{**out(doc), 'id': doc['_id']} for doc in docs]
+
+
+@api_router.post('/admin/newsletters')
+async def admin_create_newsletter(input: NewsletterIn, admin: dict = Depends(require_role('admin', 'curator'))):
+    doc = newsletter_document(input, admin, 'newsletter')
+    doc['author_name'] = admin.get('name', 'Curator')
+    await db.newsletters.insert_one(doc)
+    return {**out(doc), 'id': doc['_id']}
+
+
+@api_router.post('/newsletters')
+async def create_community_post(
+    input: NewsletterIn,
+    user: dict = Depends(require_role('customer', 'artist', 'curator')),
+):
+    post_type = 'artist_story' if user.get('role') == 'artist' else (
+        'newsletter' if user.get('role') == 'curator' else 'collector_note'
+    )
+    doc = newsletter_document(input, user, post_type)
+    await db.newsletters.insert_one(doc)
+    return {**out(doc), 'id': doc['_id'], 'comments': []}
+
+
+@api_router.patch('/newsletters/{newsletter_id}')
+async def edit_community_post(
+    newsletter_id: str,
+    input: NewsletterIn,
+    user: dict = Depends(require_role('customer', 'artist', 'curator', 'admin')),
+):
+    post = await db.newsletters.find_one({'_id': newsletter_id, 'published': True})
+    if not post:
+        raise HTTPException(status_code=404, detail='Post not found')
+    if user.get('role') != 'admin' and post.get('author_id') != user['_id']:
+        raise HTTPException(status_code=403, detail='You can only edit your own posts')
+    title = input.title.strip()
+    body = input.body.strip()
+    if not title or not body:
+        raise HTTPException(status_code=400, detail='Post title and story are required')
+    await db.newsletters.update_one(
+        {'_id': newsletter_id},
+        {'$set': {'title': title, 'body': body, 'updated_at': now_utc()}},
+    )
+    return {'id': newsletter_id, 'title': title, 'body': body}
+
+
+@api_router.delete('/newsletters/{newsletter_id}')
+async def delete_community_post(
+    newsletter_id: str,
+    user: dict = Depends(require_role('customer', 'artist', 'curator', 'admin')),
+):
+    post = await db.newsletters.find_one({'_id': newsletter_id, 'published': True})
+    if not post:
+        raise HTTPException(status_code=404, detail='Post not found')
+    if user.get('role') != 'admin' and post.get('author_id') != user['_id']:
+        raise HTTPException(status_code=403, detail='You can only remove your own posts')
+    await db.newsletters.delete_one({'_id': newsletter_id})
+    await db.newsletter_comments.delete_many({'newsletter_id': newsletter_id})
+    return {'ok': True}
+
+
+class NewsletterCommentIn(BaseModel):
+    model_config = ConfigDict(extra='ignore')
+    body: str = Field(min_length=1, max_length=2000)
+
+
+@api_router.post('/newsletters/{newsletter_id}/comments')
+async def add_newsletter_comment(
+    newsletter_id: str,
+    input: NewsletterCommentIn,
+    user: dict = Depends(require_role('customer', 'artist', 'curator', 'admin')),
+):
+    if not await db.newsletters.find_one({'_id': newsletter_id, 'published': True}):
+        raise HTTPException(status_code=404, detail='Newsletter not found')
+    comment = {
+        '_id': str(uuid.uuid4()),
+        'newsletter_id': newsletter_id,
+        'user_id': user['_id'],
+        'author_name': user.get('name', 'Gallery member'),
+        'body': input.body.strip(),
+        'created_at': now_utc(),
+    }
+    if not comment['body']:
+        raise HTTPException(status_code=400, detail='Comment cannot be empty')
+    await db.newsletter_comments.insert_one(comment)
+    return {
+        'id': comment['_id'],
+        'author_name': comment['author_name'],
+        'body': comment['body'],
+        'created_at': comment['created_at'].isoformat(),
+    }
+
+
+async def ensure_demo_content():
+    sample_accounts = {
+        account['email']: await db.users.find_one({'email': account['email']})
+        for account in DEMO_ACCOUNTS
+    }
+    demo_posts = [
+        {
+            '_id': 'demo-dharwad-curator-letter',
+            'title': 'A season remembered: Dharwad in bloom',
+            'body': 'Our fictional Dharwad exhibition has closed, but its five small series remain in the archive: Kasuti embroidery, wooden toys, special cushions, colorful woven baskets, and sarees. Each series was imagined as a limited blind-box edition with five pieces, including one secret. The packaging concept uses recycled paperboard, a large QR linking to the maker and series story, and a smaller QR crediting the fictional packaging illustrator. All names, works, and production notes here are demo stories, not claims about real artists or shipped goods.',
+            'author_name': 'smolComp Curatorial Team',
+            'author_role': 'admin',
+            'post_type': 'newsletter',
+            'published': True,
+            'created_at': now_utc() - timedelta(days=28),
+        },
+        {
+            '_id': 'demo-artist-kasuti-process',
+            'title': 'Counting the Kasuti grid, one stitch at a time',
+            'body': 'A fictional studio note from Mira: I start at the center and let the reversible stitches find their own path. For this imagined blind-box edition, the wrapping sleeve is recycled board printed with the pattern key; a large maker-and-series QR opens the story, and a small one credits the packaging illustrator.',
+            'author_email': 'mira.khatri@artist.example.com',
+            'author_role': 'artist',
+            'post_type': 'artist_story',
+            'published': True,
+            'created_at': now_utc() - timedelta(days=24),
+        },
+        {
+            '_id': 'demo-artist-toy-packaging',
+            'title': 'A little toy, tucked into a second life',
+            'body': 'A fictional maker diary from Irfan: we prototyped a snug recycled-paper nest from the recycled kraft board and paper tape smolComp sent for this imagined campaign, so a small wooden toy arrives safely without plastic. The sleeve carries two QR links: one to the regional maker and series story, another to the digital illustrator who made the packaging art.',
+            'author_email': 'irfan.khatri@artist.example.com',
+            'author_role': 'artist',
+            'post_type': 'artist_story',
+            'published': True,
+            'created_at': now_utc() - timedelta(days=19),
+        },
+        {
+            '_id': 'demo-artist-packaging-sketch',
+            'title': 'Drawing the small QR into the sleeve',
+            'body': 'A fictional packaging-art note from Leela: the little credit QR belongs inside the flap, so the outside stays quiet and the illustrator is still easy to find. The larger QR points to the maker and series story. Both are paired with a recycled-paperboard sleeve in this concept.',
+            'author_email': 'leela.nair@artist.example.com',
+            'author_role': 'artist',
+            'post_type': 'artist_story',
+            'published': True,
+            'created_at': now_utc() - timedelta(days=16),
+        },
+        {
+            '_id': 'demo-collector-unboxing',
+            'title': 'The basket series made my desk feel brighter',
+            'body': 'A fictional collector note from Gallery Guest: the blind box was wrapped in beautifully textured recycled paper, and the large QR took me to the series story. I found the little packaging-artist credit QR on the inside flap after opening it.',
+            'author_email': 'gallery.guest@customer.example.com',
+            'author_role': 'customer',
+            'post_type': 'collector_note',
+            'published': True,
+            'created_at': now_utc() - timedelta(days=12),
+        },
+        {
+            '_id': 'demo-collector-saree-review',
+            'title': 'A quiet, lovely surprise in the saree box',
+            'body': 'A fictional collector note from Aarav: the series card explained the limited edition, and I liked being able to scan through to the artist story instead of guessing who made it.',
+            'author_email': 'aarav.collector@customer.example.com',
+            'author_role': 'customer',
+            'post_type': 'collector_note',
+            'published': True,
+            'created_at': now_utc() - timedelta(days=8),
+        },
+    ]
+    for post in demo_posts:
+        author = sample_accounts.get(post.pop('author_email', ''))
+        doc = {**post, 'author_id': author['_id'] if author else ''}
+        if not await db.newsletters.find_one({'_id': doc['_id']}):
+            await db.newsletters.insert_one(doc)
+
+    seeded_comments = [
+        ('demo-dharwad-curator-letter', 'gallery.guest@customer.example.com', 'The exhibition archive feels like a lovely way to keep the series stories together.'),
+        ('demo-dharwad-curator-letter', 'mira.khatri@artist.example.com', 'I loved imagining the recycled sleeves and the little illustrator credit.'),
+        ('demo-artist-kasuti-process', 'aarav.collector@customer.example.com', 'The reversible stitch detail made me look twice at the pattern.'),
+        ('demo-collector-unboxing', 'irfan.khatri@artist.example.com', 'That second-life paper nest is exactly the packaging idea I hoped to try.'),
+    ]
+    for index, (post_id, email, body) in enumerate(seeded_comments):
+        user = sample_accounts.get(email)
+        comment_id = f'demo-comment-{index + 1}'
+        if user and not await db.newsletter_comments.find_one({'_id': comment_id}):
+            await db.newsletter_comments.insert_one({
+                '_id': comment_id,
+                'newsletter_id': post_id,
+                'user_id': user['_id'],
+                'author_name': user.get('name', 'Gallery member'),
+                'body': body,
+                'created_at': now_utc() - timedelta(days=6 - index),
+            })
+
+    review_series = [
+        ('kasuti-living-lines', 9, 'The geometry feels like a conversation between the front and back of the cloth.'),
+        ('dharwad-woodland-toys', 8, 'A sweet, carefully imagined surprise with a very thoughtful package.'),
+        ('dharwad-soft-studies', 9, 'The cushion patterns feel warm without losing their bold colors.'),
+        ('dharwad-woven-color', 10, 'The tiny basket forms made me smile; the series card was a lovely touch.'),
+        ('dharwad-saree-stories', 9, 'A beautiful fictional archive entry, and the limited-edition idea is clear.'),
+    ]
+    reviewers = [
+        ('gallery.guest@customer.example.com', 0),
+        ('aarav.collector@customer.example.com', 1),
+        ('sana.mehta@customer.example.com', 2),
+    ]
+    for series_slug, rating, body in review_series:
+        for email, offset in reviewers:
+            user = sample_accounts.get(email)
+            review_id = f'demo-review-{series_slug}-{offset}'
+            if user and not await db.series_reviews.find_one({'_id': review_id}):
+                await db.series_reviews.insert_one({
+                    '_id': review_id,
+                    'series_slug': series_slug,
+                    'user_id': user['_id'],
+                    'author_name': user.get('name', 'Gallery member'),
+                    'author_role': 'customer',
+                    'flowers': max(1, min(10, rating - offset)),
+                    'body': body if offset == 0 else '',
+                    'created_at': now_utc() - timedelta(days=4 + offset),
+                })
+
+
 # ---------------- Artist space ----------------
 
 @api_router.post('/artist/submissions')
@@ -713,10 +1292,15 @@ async def my_submissions(user: dict = Depends(require_role('artist'))):
 @api_router.get('/admin/overview')
 async def admin_overview(user: dict = Depends(require_role('admin'))):
     txs = await db.payment_transactions.find({'payment_status': 'paid'}).to_list(1000)
-    revenue = sum(float(t.get('amount', 0)) for t in txs)
+    revenue_inr = sum(
+        float(t.get('amount', 0))
+        for t in txs
+        if t.get('currency') == 'inr'
+    )
     return {
         'paid_orders': len(txs),
-        'revenue_usd': round(revenue, 2),
+        'revenue_inr': round(revenue_inr, 2),
+        'total_users': await db.users.count_documents({}),
         'pending_artists': await db.users.count_documents({'role': 'artist', 'status': 'pending'}),
         'approved_artists': await db.users.count_documents({'role': 'artist', 'status': 'approved'}),
         'pending_submissions': await db.submissions.count_documents({'status': 'pending'}),
@@ -740,89 +1324,99 @@ async def admin_users(role: str = '', status: str = '', user: dict = Depends(req
 
 @api_router.post('/admin/demo/seed')
 async def admin_seed_demo(admin: dict = Depends(require_role('admin'))):
+    demo_accounts = [
+        {'name': 'Irfan Khatri', 'email': 'irfan.khatri@artist.example.com', 'role': 'artist', 'status': 'approved', 'craft': 'Ajrakh block printing', 'region': 'Bhuj, Kutch', 'bio': 'A fictional studio preview exploring the small surprises left behind by indigo and resist.', 'profile_image': 'https://images.unsplash.com/photo-1655376407042-b35a5c396cae?crop=entropy&cs=srgb&fm=jpg&q=85'},
+        {'name': 'Lila Rabari', 'email': 'lila.rabari@artist.example.com', 'role': 'artist', 'status': 'approved', 'craft': 'Rabari embroidery', 'region': 'Central Kutch', 'bio': 'A fictional sample maker profile for exploring the artist studio and its submission flow.', 'profile_image': 'https://images.unsplash.com/photo-1701964620963-4dcaab6d020f?crop=entropy&cs=srgb&fm=jpg&q=85'},
+        {'name': 'Ganesh Bihari', 'email': 'ganesh.bihari@artist.example.com', 'role': 'artist', 'status': 'approved', 'craft': 'Rogan art', 'region': 'Nirona, Kutch', 'bio': 'A fictional artist profile for previewing the story behind Rogan Light.', 'profile_image': 'https://images.unsplash.com/photo-1655376407042-b35a5c396cae?crop=entropy&cs=srgb&fm=jpg&q=85'},
+        {'name': 'Karim Lohar', 'email': 'karim.lohar@artist.example.com', 'role': 'artist', 'status': 'approved', 'craft': 'Bell metal casting', 'region': 'Zura, Kutch', 'bio': 'A fictional artist profile for previewing the Bell Metal Echoes collection.', 'profile_image': 'https://images.unsplash.com/photo-1697410154066-7bedf97b8e9a?crop=entropy&cs=srgb&fm=jpg&q=85'},
+        {'name': 'Devi Kumbhar', 'email': 'devi.kumbhar@artist.example.com', 'role': 'artist', 'status': 'approved', 'craft': 'Kutch pottery', 'region': 'Nirona, Kutch', 'bio': 'A fictional sample maker profile for previewing how artist stories appear in the gallery.', 'profile_image': 'https://images.unsplash.com/photo-1697410154066-7bedf97b8e9a?crop=entropy&cs=srgb&fm=jpg&q=85'},
+        {'name': 'Rupa Das', 'email': 'rupa.das@artist.example.com', 'role': 'artist', 'status': 'approved', 'craft': 'Bengal Jamdani weaving', 'region': 'Shantipur, West Bengal', 'bio': 'A fictional sample maker profile for the upcoming Bengal exhibition.', 'profile_image': 'https://images.unsplash.com/photo-1701964620963-4dcaab6d020f?crop=entropy&cs=srgb&fm=jpg&q=85'},
+        {'name': 'Mira Khatri', 'email': 'mira.khatri@artist.example.com', 'role': 'artist', 'status': 'approved', 'craft': 'Ajrakh block printing', 'region': 'Bhuj, Kutch', 'bio': 'A sample studio exploring the small surprises left behind by indigo, resist, and a well-worn block.', 'profile_image': 'https://images.unsplash.com/photo-1655376407042-b35a5c396cae?crop=entropy&cs=srgb&fm=jpg&q=85'},
+        {'name': 'Asha Parmar', 'email': 'asha.parmar@artist.example.com', 'role': 'artist', 'status': 'pending', 'craft': 'Handwoven textiles', 'region': 'Bhuj, Kutch', 'bio': 'Fictional demo applicant awaiting curator approval.'},
+        {'name': 'Devendra Rathwa', 'email': 'devendra.rathwa@artist.example.com', 'role': 'artist', 'status': 'pending', 'craft': 'Pithora painting', 'region': 'Chhota Udepur, Gujarat', 'bio': 'Fictional demo applicant awaiting curator approval.'},
+        {'name': 'Nandini Das', 'email': 'nandini.das@artist.example.com', 'role': 'artist', 'status': 'pending', 'craft': 'Jamdani weaving', 'region': 'Shantipur, West Bengal', 'bio': 'Fictional demo applicant awaiting curator approval.'},
+        {'name': 'Leela Nair', 'email': 'leela.nair@artist.example.com', 'role': 'artist', 'status': 'approved', 'craft': 'Digital packaging illustration', 'region': 'Dharwad, Karnataka', 'bio': 'A fictional digital illustrator for the exhibition packaging.'},
+        {'name': 'Gallery Guest', 'email': 'gallery.guest@customer.example.com', 'role': 'customer', 'status': 'approved', 'craft': '', 'region': '', 'bio': 'A fictional sample collector account for previewing the customer experience.', 'demo_credits': 500},
+        {'name': 'Aarav Collector', 'email': 'aarav.collector@customer.example.com', 'role': 'customer', 'status': 'approved', 'craft': '', 'region': '', 'bio': 'A fictional collector account with a sample exhibition purchase history.', 'demo_credits': 250},
+        {'name': 'Sana Mehta', 'email': 'sana.mehta@customer.example.com', 'role': 'customer', 'status': 'approved', 'craft': '', 'region': '', 'bio': 'A fictional collector account with sandbox credits and sample purchase history.', 'demo_credits': 750},
+        {'name': 'Demo Curator', 'email': 'demo.curator@curator.example.com', 'role': 'curator', 'status': 'approved', 'craft': '', 'region': '', 'bio': 'A shared, limited demo curator account for exhibition and gallery-letter publishing.'},
+    ]
+
+    existing_accounts = {}
+    for account in demo_accounts:
+        existing = await db.users.find_one({'email': account['email']})
+        if existing and (not existing.get('is_demo') or existing.get('role') != account['role']):
+            raise HTTPException(
+                status_code=409,
+                detail=f"Cannot create demo account because {account['email']} belongs to a non-demo or different-role account",
+            )
+        existing_accounts[account['email']] = existing
+
     from seed import seed as seed_catalog
 
     await seed_catalog(include_demo_users=False)
-    profiles = [
-        {
-            'name': 'Mira Khatri',
-            'email': 'mira.khatri@artist.example.com',
-            'craft': 'Ajrakh block printing',
-            'region': 'Bhuj, Kutch',
-            'bio': 'A sample studio exploring the small surprises left behind by indigo, resist, and a well-worn block.',
-            'profile_image': 'https://images.unsplash.com/photo-1655376407042-b35a5c396cae?crop=entropy&cs=srgb&fm=jpg&q=85',
-        },
-        {
-            'name': 'Lila Rabari',
-            'email': 'lila.rabari@artist.example.com',
-            'craft': 'Rabari embroidery',
-            'region': 'Central Kutch',
-            'bio': 'A fictional sample maker profile for exploring the artist studio and its submission flow.',
-            'profile_image': 'https://images.unsplash.com/photo-1701964620963-4dcaab6d020f?crop=entropy&cs=srgb&fm=jpg&q=85',
-        },
-        {
-            'name': 'Devi Kumbhar',
-            'email': 'devi.kumbhar@artist.example.com',
-            'craft': 'Kutch pottery',
-            'region': 'Nirona, Kutch',
-            'bio': 'A fictional sample maker profile for previewing how artist stories appear in the gallery.',
-            'profile_image': 'https://images.unsplash.com/photo-1697410154066-7bedf97b8e9a?crop=entropy&cs=srgb&fm=jpg&q=85',
-        },
-    ]
-    demo_accounts = [
-        {
-            'name': profile['name'],
-            'email': profile['email'],
-            'role': 'artist',
-            'account_profile': profile,
-            'status': 'approved',
-        }
-        for profile in profiles
-    ]
-    demo_accounts.append({
-        'name': 'Gallery Guest',
-        'email': 'gallery.guest@customer.example.com',
-        'role': 'customer',
-        'account_profile': {
-            'name': 'Gallery Guest',
-            'email': 'gallery.guest@customer.example.com',
-            'craft': '',
-            'region': '',
-            'bio': 'A fictional sample collector account for previewing the customer experience.',
-        },
-        'status': 'approved',
-    })
     credentials = []
     for account in demo_accounts:
-        profile = account['account_profile']
-        if await db.users.find_one({'email': profile['email']}):
-            continue
-        password = secrets.token_urlsafe(24)
-        user_id = str(uuid.uuid4())
-        await db.users.insert_one({
-            '_id': user_id,
-            'id': user_id,
-            **profile,
-            'password_hash': hash_password(password),
-            'role': account['role'],
-            'status': account['status'],
-            'is_demo': True,
-            'created_at': now_utc(),
-        })
+        profile = {key: value for key, value in account.items() if key not in ('role', 'status', 'demo_credits')}
+        existing = existing_accounts[account['email']]
+        password = DEMO_PASSWORD
+        if existing:
+            status = 'approved'
+            demo_credits = existing.get('demo_credits', account.get('demo_credits', 0))
+            await db.users.update_one(
+                {'_id': existing['_id']},
+                {'$set': {'password_hash': hash_password(password), 'status': status, 'is_demo': True, 'demo_credits': demo_credits}},
+            )
+            user_id = existing['_id']
+        else:
+            status = 'approved'
+            demo_credits = account.get('demo_credits', 0) if account['role'] == 'customer' else 0
+            user_id = str(uuid.uuid4())
+            await db.users.insert_one({
+                '_id': user_id,
+                'id': user_id,
+                **profile,
+                'password_hash': hash_password(password),
+                'role': account['role'],
+                'status': status,
+                'demo_credits': demo_credits,
+                'is_demo': True,
+                'created_at': now_utc(),
+            })
         credentials.append({
             'name': account['name'],
-            'email': profile['email'],
+            'email': account['email'],
             'role': account['role'],
+            'status': status,
+            'segment': 'Waiting for approval' if account['role'] == 'artist' and status != 'approved' else (
+                'Pre-approved artisan' if account['role'] == 'artist' else (
+                    'Demo curator' if account['role'] == 'curator' else 'Previous exhibition customer'
+                )
+            ),
+            'sandbox_credits': demo_credits,
             'password': password,
         })
+
+        if account['role'] == 'customer' and not await db.purchases.find_one({'user_id': user_id, 'is_demo': True}):
+            past_artwork = await db.artworks.find_one({'title': 'Shadow Vine Kurta'})
+            if past_artwork:
+                await db.purchases.insert_one({
+                    '_id': str(uuid.uuid4()),
+                    'user_id': user_id,
+                    'artwork_id': past_artwork['id'],
+                    'season_slug': past_artwork.get('season_slug', 'awadh-pilot'),
+                    'is_demo': True,
+                    'created_at': now_utc(),
+                })
+    await ensure_demo_content()
     return {
-        'message': 'Sample collection is ready. Save the new demo passwords now; they are only returned once.',
+        'message': 'Demo collection is ready. These shared sample logins are stable; demo credits have no cash value.',
         'new_demo_accounts': credentials,
     }
 
 
 @api_router.get('/admin/polls')
-async def admin_polls(admin: dict = Depends(require_role('admin'))):
+async def admin_polls(admin: dict = Depends(require_role('admin', 'curator'))):
     polls = await db.polls.find().sort('created_at', DESCENDING).to_list(200)
     results = []
     for poll in polls:
@@ -858,11 +1452,31 @@ async def admin_set_user_status(user_id: str, input: UserStatusIn, admin: dict =
     return {'ok': True}
 
 
+@api_router.get('/admin/seasons')
+async def admin_seasons(admin: dict = Depends(require_role('admin', 'curator'))):
+    docs = await db.seasons.find().to_list(100)
+    docs.sort(key=lambda season: season.get('number', 0), reverse=True)
+    return out_many(docs)
+
+
+@api_router.get('/admin/series')
+async def admin_series(admin: dict = Depends(require_role('admin', 'curator'))):
+    return out_many(await db.series.find().to_list(200))
+
+
+@api_router.get('/admin/artworks')
+async def admin_artworks(admin: dict = Depends(require_role('admin', 'curator'))):
+    return out_many(await db.artworks.find().sort('created_at', DESCENDING).to_list(500))
+
+
 @api_router.post('/admin/seasons')
-async def admin_create_season(input: dict, admin: dict = Depends(require_role('admin'))):
+async def admin_create_season(input: dict, admin: dict = Depends(require_role('admin', 'curator'))):
     slug = slugify(input.get('title', ''))
     if not slug or await db.seasons.find_one({'slug': slug}):
         raise HTTPException(status_code=400, detail='Season needs a unique title')
+    status = input.get('status', 'draft')
+    if status not in ('draft', 'upcoming'):
+        raise HTTPException(status_code=400, detail='Create the exhibition as a draft or upcoming season, then publish it when ready')
     max_num = await db.seasons.count_documents({})
     doc = {
         '_id': slug,
@@ -873,7 +1487,7 @@ async def admin_create_season(input: dict, admin: dict = Depends(require_role('a
         'country': input.get('country', 'India'),
         'description': input.get('description', ''),
         'hero_image': input.get('hero_image', ''),
-        'status': input.get('status', 'live'),
+        'status': status,
         'start_date': input.get('start_date') or now_utc().isoformat(),
         'end_date': input.get('end_date') or (now_utc() + timedelta(days=45)).isoformat(),
         'created_at': now_utc(),
@@ -888,9 +1502,22 @@ class PatchIn(BaseModel):
 
 
 @api_router.patch('/admin/seasons/{slug}/status')
-async def admin_set_season_status(slug: str, input: PatchIn, admin: dict = Depends(require_role('admin'))):
-    if input.status not in ('live', 'past', 'upcoming'):
+async def admin_set_season_status(slug: str, input: PatchIn, admin: dict = Depends(require_role('admin', 'curator'))):
+    if input.status not in ('draft', 'live', 'past', 'upcoming'):
         raise HTTPException(status_code=400, detail='Invalid status')
+    if input.status == 'live':
+        series_docs = await db.series.find({'season_slug': slug}).to_list(100)
+        if not series_docs:
+            raise HTTPException(status_code=400, detail='Add at least one complete series before publishing this exhibition')
+        for item in series_docs:
+            pieces = await db.artworks.find({'series_slug': item['slug']}).to_list(10)
+            secrets_count = sum(piece.get('rarity') == 'secret' for piece in pieces)
+            box = await db.blind_boxes.find_one({'series_slug': item['slug'], 'active': True})
+            if not (5 <= len(pieces) <= 6) or secrets_count != 1 or not box or any(not piece.get('for_blindbox', False) for piece in pieces):
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"{item.get('title', 'Each series')} needs 5-6 blind-box pieces, exactly one secret, and an active blind box before publishing",
+                )
     r = await db.seasons.find_one_and_update({'slug': slug}, {'$set': {'status': input.status}})
     if not r:
         raise HTTPException(status_code=404, detail='Season not found')
@@ -901,10 +1528,12 @@ async def admin_set_season_status(slug: str, input: PatchIn, admin: dict = Depen
 
 
 @api_router.post('/admin/series')
-async def admin_create_series(input: dict, admin: dict = Depends(require_role('admin'))):
+async def admin_create_series(input: dict, admin: dict = Depends(require_role('admin', 'curator'))):
     slug = slugify(input.get('title', ''))
     if not slug or await db.series.find_one({'slug': slug}):
         raise HTTPException(status_code=400, detail='Series needs a unique title')
+    if not await db.seasons.find_one({'slug': input.get('season_slug', '')}):
+        raise HTTPException(status_code=400, detail='Choose an existing season for this series')
     doc = {
         '_id': slug,
         'slug': slug,
@@ -913,6 +1542,9 @@ async def admin_create_series(input: dict, admin: dict = Depends(require_role('a
         'craft': input.get('craft', ''),
         'description': input.get('description', ''),
         'cover_image': input.get('cover_image', ''),
+        'packaging_material': input.get('packaging_material', ''),
+        'packaging_artist': input.get('packaging_artist', ''),
+        'packaging_story': input.get('packaging_story', ''),
         'kind': input.get('kind', 'seasonal'),
         'status': 'active',
         'created_at': now_utc(),
@@ -922,9 +1554,18 @@ async def admin_create_series(input: dict, admin: dict = Depends(require_role('a
 
 
 @api_router.post('/admin/artworks')
-async def admin_create_artwork(input: dict, admin: dict = Depends(require_role('admin'))):
+async def admin_create_artwork(input: dict, admin: dict = Depends(require_role('admin', 'curator'))):
     if not input.get('title'):
         raise HTTPException(status_code=400, detail='Title required')
+    rarity = input.get('rarity', 'common')
+    if rarity not in ('common', 'rare', 'secret'):
+        raise HTTPException(status_code=400, detail='Artwork rarity must be common, rare, or secret')
+    try:
+        edition_size = int(input.get('edition_size') or 1)
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail='Edition size must be a whole number')
+    if edition_size < 1 or edition_size > 10000:
+        raise HTTPException(status_code=400, detail='Edition size must be between 1 and 10000')
     doc = {
         '_id': str(uuid.uuid4()),
         'id': str(uuid.uuid4()),
@@ -937,8 +1578,10 @@ async def admin_create_artwork(input: dict, admin: dict = Depends(require_role('
         'price': float(input.get('price') or 0),
         'artist_name': input.get('artist_name', ''),
         'artist_bio': input.get('artist_bio', ''),
-        'rarity': input.get('rarity', 'common'),
+        'rarity': rarity,
         'for_blindbox': bool(input.get('for_blindbox', True)),
+        'edition_size': edition_size,
+        'remaining_quantity': edition_size,
         'timeless': bool(input.get('timeless', False)),
         'hint': input.get('hint', ''),
         'status': 'available',
@@ -949,13 +1592,13 @@ async def admin_create_artwork(input: dict, admin: dict = Depends(require_role('
 
 
 @api_router.get('/admin/boxes')
-async def admin_boxes(admin: dict = Depends(require_role('admin'))):
+async def admin_boxes(admin: dict = Depends(require_role('admin', 'curator'))):
     docs = await db.blind_boxes.find().sort('created_at', DESCENDING).to_list(200)
     return out_many(docs)
 
 
 @api_router.post('/admin/boxes')
-async def admin_create_box(input: dict, admin: dict = Depends(require_role('admin'))):
+async def admin_create_box(input: dict, admin: dict = Depends(require_role('admin', 'curator'))):
     doc = {
         '_id': str(uuid.uuid4()),
         'id': str(uuid.uuid4()),
@@ -974,7 +1617,7 @@ async def admin_create_box(input: dict, admin: dict = Depends(require_role('admi
 
 
 @api_router.post('/admin/polls')
-async def admin_create_poll(input: PollIn, admin: dict = Depends(require_role('admin'))):
+async def admin_create_poll(input: PollIn, admin: dict = Depends(require_role('admin', 'curator'))):
     if len(input.options) < 2:
         raise HTTPException(status_code=400, detail='At least two options required')
     doc = {
@@ -996,7 +1639,7 @@ class ActiveIn(BaseModel):
 
 
 @api_router.patch('/admin/polls/{poll_id}/active')
-async def admin_poll_active(poll_id: str, input: ActiveIn, admin: dict = Depends(require_role('admin'))):
+async def admin_poll_active(poll_id: str, input: ActiveIn, admin: dict = Depends(require_role('admin', 'curator'))):
     r = await db.polls.find_one_and_update({'_id': poll_id}, {'$set': {'active': input.active}})
     if not r:
         raise HTTPException(status_code=404, detail='Poll not found')
@@ -1004,7 +1647,7 @@ async def admin_poll_active(poll_id: str, input: ActiveIn, admin: dict = Depends
 
 
 @api_router.patch('/admin/boxes/{box_id}/active')
-async def admin_box_active(box_id: str, input: ActiveIn, admin: dict = Depends(require_role('admin'))):
+async def admin_box_active(box_id: str, input: ActiveIn, admin: dict = Depends(require_role('admin', 'curator'))):
     r = await db.blind_boxes.find_one_and_update({'id': box_id}, {'$set': {'active': input.active}})
     if not r:
         raise HTTPException(status_code=404, detail='Box not found')
@@ -1099,6 +1742,8 @@ INDEXES = {
     'votes': [IndexModel([('poll_id', ASCENDING), ('user_id', ASCENDING)], name='poll_user_unique', unique=True)],
     'payment_transactions': [IndexModel([('session_id', ASCENDING)], name='session_unique', unique=True)],
     'revelations': [IndexModel([('session_id', ASCENDING)], name='session_idx')],
+    'newsletter_comments': [IndexModel([('newsletter_id', ASCENDING), ('created_at', ASCENDING)], name='newsletter_comment_order')],
+    'series_reviews': [IndexModel([('series_slug', ASCENDING), ('user_id', ASCENDING)], name='series_user_review_unique', unique=True)],
     'login_attempts': [IndexModel([('identifier', ASCENDING)], name='identifier_idx')],
 }
 
@@ -1143,6 +1788,15 @@ app.include_router(api_router)
 @app.on_event('startup')
 async def startup():
     asyncio.create_task(ensure_indexes())
+    try:
+        from seed import seed as seed_catalog
+
+        await seed_catalog(include_demo_users=False)
+        await provision_demo_accounts()
+        await ensure_demo_content()
+        logger.info('Shared demo gallery seeded')
+    except Exception as e:
+        logger.error('Demo gallery seed failed: %s', e)
     try:
         await seed_admin()
     except Exception as e:

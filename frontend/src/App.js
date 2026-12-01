@@ -17,6 +17,8 @@ import Studio from "@/pages/Studio";
 import Admin from "@/pages/Admin";
 import PaymentResult from "@/pages/PaymentResult";
 import Artists from "@/pages/Artists";
+import ArtistProfile from "@/pages/ArtistProfile";
+import Newsletters from "@/pages/Newsletters";
 import Cart from "@/pages/Cart";
 import PageLoader from "@/components/PageLoader";
 import { CartProvider } from "@/context/CartContext";
@@ -81,25 +83,37 @@ function LenisRoot() {
     return null;
 }
 
-const portalFor = (role) =>
-    role === "admin" ? "/login/admin" : role === "artist" ? "/login/artist" : "/login/customer";
+const portalFor = (role) => {
+    if (Array.isArray(role)) return "/login/curator";
+    if (role === "admin") return "/login/admin";
+    if (role === "curator") return "/login/curator";
+    if (role === "artist") return "/login/artist";
+    return "/login/customer";
+};
+
+const homeForRole = (role) => {
+    if (role === "admin" || role === "curator") return "/admin";
+    if (role === "artist") return "/studio";
+    return "/account";
+};
 
 function Guard({ role, children }) {
     const { user } = useAuth();
+    const allowedRoles = Array.isArray(role) ? role : [role];
     if (user === null) return <PageLoader />;
     if (!user) return <Navigate to={portalFor(role)} replace />;
-    if (user.role !== role) {
+    if (!allowedRoles.includes(user.role)) {
         return (
             <div className="min-h-screen bg-obsidian flex flex-col items-center justify-center gap-4 px-6 text-center" data-testid="wrong-portal">
                 <p className="font-display text-2xl text-bone">Wrong wing of the museum.</p>
                 <p className="text-sm text-ink2 max-w-sm">
                     You are signed in as <span className="text-brass">{user.role}</span> — this door is for the{" "}
-                    <span className="text-brass">{role}</span> portal.
+                    <span className="text-brass">{allowedRoles.join(" or ")}</span> portal.
                 </p>
                 <div className="flex gap-3 mt-2">
                     <Link
                         data-testid="wrong-portal-go-mine"
-                        to={portalFor(user.role) === "/login/customer" ? "/account" : portalFor(user.role)}
+                        to={homeForRole(user.role)}
                         className="font-mono text-xs tracking-[0.2em] uppercase border border-brass/40 px-5 py-2.5 hover:bg-brass/10 transition-colors"
                     >
                         My portal
@@ -144,6 +158,8 @@ function App() {
                                 <Route path="/timeless" element={<Timeless />} />
                                 <Route path="/polls" element={<Polls />} />
                                 <Route path="/artists" element={<Artists />} />
+                                <Route path="/artists/:artistSlug" element={<ArtistProfile />} />
+                                <Route path="/newsletters" element={<Newsletters />} />
                                 <Route path="/cart" element={<Cart />} />
                                 <Route path="/login/:role" element={<AuthPage mode="login" />} />
                                 <Route path="/register/:role" element={<AuthPage mode="register" />} />
@@ -166,7 +182,7 @@ function App() {
                                 <Route
                                     path="/admin"
                                     element={
-                                        <Guard role="admin">
+                                        <Guard role={["admin", "curator"]}>
                                             <Admin />
                                         </Guard>
                                     }

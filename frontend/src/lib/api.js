@@ -48,9 +48,9 @@ export async function api(path, options = {}) {
 
 export function formatPrice(value) {
     if (value == null || Number.isNaN(Number(value))) return "Not for sale";
-    return new Intl.NumberFormat("en-US", {
+    return new Intl.NumberFormat("en-IN", {
         style: "currency",
-        currency: "USD",
-        maximumFractionDigits: 2,
+        currency: "INR",
+        maximumFractionDigits: 0,
     }).format(Number(value));
 }
